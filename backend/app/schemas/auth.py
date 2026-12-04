@@ -33,6 +33,24 @@ class UserRead(BaseModel):
     created_at: datetime
 
 
+class UpdateProfileRequest(BaseModel):
+    """Campos editáveis do perfil.
+
+    A troca de senha exige a senha atual; nome e email são opcionais.
+    """
+
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    email: EmailStr | None = None
+    current_password: str | None = Field(default=None, max_length=128)
+    new_password: str | None = Field(default=None, min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    """Confirmação por senha para excluir a conta."""
+
+    password: str = Field(min_length=1, max_length=128)
+
+
 class LogoutResponse(BaseModel):
     """Resposta do logout."""
 

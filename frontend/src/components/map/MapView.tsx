@@ -173,7 +173,7 @@ export function MapView({
   marker = null,
 }: MapViewProps) {
   return (
-    <div className="w-full h-[500px] rounded-lg border border-gray-200 overflow-hidden" style={{ zIndex: 0 }}>
+    <div className="w-full h-[360px] sm:h-[440px] lg:h-[520px] rounded-lg border border-gray-200 overflow-hidden" style={{ zIndex: 0 }}>
       <MapContainer
         center={[-14.235, -51.925]}
         zoom={5}

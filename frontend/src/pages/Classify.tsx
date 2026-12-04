@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Select, type SelectOption } from '@/components/ui/select'
-import { UserMenu } from '@/components/UserMenu'
 import { MapView, type MapFocus } from '@/components/map/MapView'
 import {
   LocationSearch,
@@ -239,30 +238,16 @@ export function Classify() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold text-gray-900">GeoRural</span>
-            </div>
-            <nav className="flex items-center gap-4">
-              <a href="/" className="text-gray-600 hover:text-gray-900">Início</a>
-              <span className="text-gray-900 font-medium">Classificar</span>
-              <a href="/results" className="text-gray-600 hover:text-gray-900">Resultados</a>
-              <a href="/areas" className="text-gray-600 hover:text-gray-900">Minhas áreas</a>
-              <a href="/analyses" className="text-gray-600 hover:text-gray-900">Histórico</a>
-              <UserMenu />
-            </nav>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="bg-canvas">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Classificação de Uso do Solo</h1>
-          <p className="mt-2 text-gray-600">Desenhe uma área no mapa e selecione as configurações para classificar</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink">
+            Classificação de Uso do Solo
+          </h1>
+          <p className="mt-2 text-muted">
+            Desenhe uma área no mapa e selecione as configurações para
+            classificar
+          </p>
         </div>
 
         {error && (

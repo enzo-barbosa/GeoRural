@@ -178,6 +178,17 @@ export interface RegisterRequest extends LoginRequest {
   name: string
 }
 
+export interface UpdateProfileRequest {
+  name?: string
+  email?: string
+  current_password?: string
+  new_password?: string
+}
+
+export interface DeleteAccountRequest {
+  password: string
+}
+
 export interface Area {
   id: number
   name: string

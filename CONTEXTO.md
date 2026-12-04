@@ -94,8 +94,18 @@
     em 10 m). Acima disso retorna erro amigável. Downloads grandes usam
     menos bandas por requisição (1 banda quando necessário) para não
     estourar o limite de ~48 MB do `getDownloadURL`.
-- **Verificação**: `ruff` OK; **87 testes** passando; `npm run build` OK;
-  `npm run lint` 0 erros (1 warning pré-existente em `Results.tsx`).
+  - **Header compartilhado** em todas as telas: logo → início; links
+    Classificar, Minhas áreas e Resultados; avatar com menu (Perfil/Sair).
+    Em telas menores que `lg`, as opções abrem em um drawer lateral.
+  - **Perfil** (`/profile`): editar nome/email, trocar senha e excluir a
+    conta. A exclusão remove análises, arquivos e áreas do usuário
+    (`PATCH/DELETE /api/auth/me`).
+  - **“Resultados”** aponta para `/analyses` (histórico); `/results?job_id=...`
+    permanece como detalhe de uma análise.
+  - **Landing e visual**: direção “atlas de campo”, base branca/preta com
+    detalhes verdes, Manrope + IBM Plex Mono e grade de coordenadas sutil.
+- **Verificação**: `ruff` OK; **171 testes** no container; `npm run build` OK;
+  `npm run lint` 0 erros.
 
 ### Métricas full (validação espacial honesta)
 | Domínio | Modelo | Acurácia | Kappa |

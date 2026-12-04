@@ -8,7 +8,11 @@ import {
   type ReactNode,
 } from 'react'
 import { authApi } from '@/services/api'
-import type { AuthUser } from '@/types/api'
+import type {
+  AuthUser,
+  DeleteAccountRequest,
+  UpdateProfileRequest,
+} from '@/types/api'
 
 interface AuthContextValue {
   user: AuthUser | null
@@ -16,6 +20,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>
   register: (name: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  updateProfile: (payload: UpdateProfileRequest) => Promise<void>
+  deleteAccount: (payload: DeleteAccountRequest) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -72,9 +78,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const updateProfile = useCallback(
+    async (payload: UpdateProfileRequest) => {
+      const current = await authApi.updateProfile(payload)
+      setUser(current)
+    },
+    []
+  )
+
+  const deleteAccount = useCallback(
+    async (payload: DeleteAccountRequest) => {
+      await authApi.deleteAccount(payload)
+      setUser(null)
+    },
+    []
+  )
+
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout]
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      logout,
+      updateProfile,
+      deleteAccount,
+    }),
+    [user, loading, login, register, logout, updateProfile, deleteAccount]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

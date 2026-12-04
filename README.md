@@ -20,6 +20,8 @@ Aplicação para classificação do uso e cobertura do solo em propriedades rura
 - Medidas reais (área/perímetro), topografia (NASADEM/GLO-30) e **mapa de relevo** com hipsometria + hillshade
 - Tipo de cultivo (Brasil) e interface web React com mapa Leaflet
 - **Busca por endereço ou coordenadas** (Nominatim/OSM) que centraliza o mapa no local
+- **Perfil do usuário**: editar nome/email, trocar senha e excluir a conta (com remoção das análises e arquivos)
+- **Layout responsivo** com header compartilhado e menu lateral no mobile
 - **Login/cadastro** com sessão em cookie httpOnly e senhas com Argon2
 - **Áreas salvas e histórico** de análises por usuário, com reabertura de resultados
 - **Relatório PDF completo** por análise, com mapas, distribuição das classes e topografia

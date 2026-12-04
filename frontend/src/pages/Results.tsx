@@ -19,7 +19,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { UserMenu } from '@/components/UserMenu'
 import { ResultMap } from '@/components/map/ResultMap'
 import { useAnalysis, useRetryAnalysis } from '@/hooks/useApi'
 import { analysesApi } from '@/services/api'
@@ -288,36 +287,26 @@ export function Results() {
   const barColors = stats.map((s) => CLASS_COLORS[s.class_name] || '#888888')
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="icon" onClick={() => navigate('/classify')}>
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">
-                  {analysis.name ?? 'Resultados da Classificação'}
-                </h1>
-                <p className="text-sm text-gray-500">Job: {result.job_id}</p>
-              </div>
-            </div>
-            <nav className="flex items-center gap-4">
-              <Link to="/areas" className="text-gray-600 hover:text-gray-900">
-                Minhas áreas
-              </Link>
-              <Link to="/analyses" className="text-gray-600 hover:text-gray-900">
-                Histórico
-              </Link>
-              <UserMenu />
-            </nav>
+    <div className="bg-canvas">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate('/classify')}
+            aria-label="Voltar para classificar"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              {analysis.name ?? 'Resultados da Classificação'}
+            </h1>
+            <p className="text-sm text-muted">Job: {result.job_id}</p>
           </div>
         </div>
-      </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardContent className="py-4">
               <div className="flex items-center gap-3">

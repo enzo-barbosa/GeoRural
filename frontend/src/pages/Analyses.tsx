@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { AlertCircle, History, MapPin, RotateCcw, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { AlertCircle, History, RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
-import { UserMenu } from '@/components/UserMenu'
 import { useAnalyses, useDeleteAnalysis, useRetryAnalysis } from '@/hooks/useApi'
 import { apiErrorMessage } from '@/lib/errors'
 import { formatArea, formatDateTime } from '@/lib/format'
@@ -57,31 +56,13 @@ export function Analyses() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/" className="flex items-center gap-2">
-              <MapPin className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold text-gray-900">GeoRural</span>
-            </Link>
-            <nav className="flex items-center gap-4">
-              <Link to="/classify" className="text-gray-600 hover:text-gray-900">
-                Classificar
-              </Link>
-              <Link to="/areas" className="text-gray-600 hover:text-gray-900">
-                Minhas áreas
-              </Link>
-              <UserMenu />
-            </nav>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="bg-canvas">
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Histórico</h1>
-          <p className="mt-2 text-gray-600">
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink">
+            Resultados
+          </h1>
+          <p className="mt-2 text-muted">
             Todas as classificações feitas na sua conta, mais recentes primeiro.
           </p>
           {actionError && (
@@ -92,7 +73,7 @@ export function Analyses() {
         {isLoading && (
           <div className="text-center py-16">
             <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mx-auto" />
-            <p className="mt-4 text-gray-600">Carregando histórico...</p>
+            <p className="mt-4 text-gray-600">Carregando resultados...</p>
           </div>
         )}
 

@@ -8,16 +8,27 @@ from sqlalchemy.orm import Session
 
 from backend.app.config import get_settings
 from backend.app.db.models import User
-from backend.app.db.repositories import create_user, get_user_by_email
+from backend.app.db.repositories import (
+    create_user,
+    get_user_by_email,
+    update_user,
+)
 from backend.app.db.session import get_db
 from backend.app.dependencies.auth import get_current_user
 from backend.app.schemas.auth import (
+    DeleteAccountRequest,
     LoginRequest,
     LogoutResponse,
     RegisterRequest,
+    UpdateProfileRequest,
     UserRead,
 )
-from backend.app.security import create_access_token, hash_password, verify_password
+from backend.app.security import (
+    create_access_token,
+    hash_password,
+    verify_password,
+)
+from backend.app.services.account_service import delete_user_account
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -34,6 +45,17 @@ def _set_auth_cookie(response: Response, user_id: int) -> None:
         secure=settings.AUTH_COOKIE_SECURE,
         samesite="lax",
         path="/",
+    )
+
+
+def _clear_auth_cookie(response: Response) -> None:
+    settings = get_settings()
+    response.delete_cookie(
+        key=settings.AUTH_COOKIE_NAME,
+        path="/",
+        secure=settings.AUTH_COOKIE_SECURE,
+        httponly=True,
+        samesite="lax",
     )
 
 
@@ -93,14 +115,7 @@ def login(
 @router.post("/logout", response_model=LogoutResponse)
 def logout(response: Response) -> LogoutResponse:
     """Remove o cookie de sessão."""
-    settings = get_settings()
-    response.delete_cookie(
-        key=settings.AUTH_COOKIE_NAME,
-        path="/",
-        secure=settings.AUTH_COOKIE_SECURE,
-        httponly=True,
-        samesite="lax",
-    )
+    _clear_auth_cookie(response)
     return LogoutResponse()
 
 
@@ -108,3 +123,69 @@ def logout(response: Response) -> LogoutResponse:
 def me(current_user: Annotated[User, Depends(get_current_user)]) -> User:
     """Retorna o usuário autenticado."""
     return current_user
+
+
+@router.patch("/me", response_model=UserRead)
+def update_me(
+    payload: UpdateProfileRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> User:
+    """Atualiza nome, email e/ou senha do usuário autenticado."""
+    if not any(
+        value is not None
+        for value in (payload.name, payload.email, payload.new_password)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Informe ao menos um campo para atualizar.",
+        )
+
+    password_hash = None
+    if payload.new_password is not None:
+        if not payload.current_password or not verify_password(
+            payload.current_password, current_user.password_hash
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Senha atual incorreta.",
+            )
+        password_hash = hash_password(payload.new_password)
+
+    if payload.email is not None:
+        email = str(payload.email).strip().lower()
+        if email != current_user.email:
+            existing = get_user_by_email(db, email)
+            if existing is not None and existing.id != current_user.id:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Este email já está cadastrado.",
+                )
+
+    return update_user(
+        db,
+        current_user,
+        name=payload.name,
+        email=payload.email,
+        password_hash=password_hash,
+    )
+
+
+@router.delete("/me", status_code=204)
+def delete_me(
+    payload: DeleteAccountRequest,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Response:
+    """Exclui a conta e todos os dados associados, após confirmar a senha."""
+    if not verify_password(payload.password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Senha incorreta.",
+        )
+
+    delete_user_account(db, current_user)
+
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    _clear_auth_cookie(response)
+    return response

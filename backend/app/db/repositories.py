@@ -36,6 +36,32 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     )
 
 
+def update_user(
+    db: Session,
+    user: User,
+    *,
+    name: str | None = None,
+    email: str | None = None,
+    password_hash: str | None = None,
+) -> User:
+    """Atualiza os campos editáveis do usuário."""
+    if name is not None:
+        user.name = name.strip()
+    if email is not None:
+        user.email = email.strip().lower()
+    if password_hash is not None:
+        user.password_hash = password_hash
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def delete_user(db: Session, user: User) -> None:
+    """Remove o usuário (os dados associados são tratados pelo serviço)."""
+    db.delete(user)
+    db.commit()
+
+
 def create_area(
     db: Session,
     *,

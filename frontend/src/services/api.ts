@@ -11,12 +11,14 @@ import type {
   ClassifyResponse,
   CoverageRequest,
   CoverageResponse,
+  DeleteAccountRequest,
   GeocodeResponse,
   GeocodeResult,
   LoginRequest,
   ModelsStatusResponse,
   HealthResponse,
   RegisterRequest,
+  UpdateProfileRequest,
 } from '@/types/api'
 
 const api = axios.create({
@@ -59,6 +61,17 @@ export const authApi = {
   me: async (): Promise<AuthUser> => {
     const response = await api.get<AuthUser>('/auth/me')
     return response.data
+  },
+
+  updateProfile: async (
+    request: UpdateProfileRequest
+  ): Promise<AuthUser> => {
+    const response = await api.patch<AuthUser>('/auth/me', request)
+    return response.data
+  },
+
+  deleteAccount: async (request: DeleteAccountRequest): Promise<void> => {
+    await api.delete('/auth/me', { data: request })
   },
 }
 

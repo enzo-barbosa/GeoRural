@@ -2,17 +2,65 @@
 @import 'leaflet/dist/leaflet.css';
 @import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
 
-* {
-  box-sizing: border-box;
+@theme {
+  --color-canvas: #f4f6f2;
+  --color-surface: #ffffff;
+  --color-ink: #111814;
+  --color-ink-soft: #2b352f;
+  --color-primary: #0e5a3a;
+  --color-primary-strong: #0a3f2a;
+  --color-primary-foreground: #ffffff;
+  --color-sage: #e4ebe1;
+  --color-sage-strong: #ccdcc9;
+  --color-line: #dde2da;
+  --color-muted: #66736b;
+  --color-background: #ffffff;
+  --color-foreground: #111814;
+  --color-border: #dde2da;
+  --color-input: #d3dbcf;
+  --color-ring: #2f8f62;
+  --color-secondary: #f1f3ee;
+  --color-secondary-foreground: #111814;
+  --color-accent: #eef2ec;
+  --color-accent-foreground: #0a3f2a;
+  --color-destructive: #b3261e;
+  --color-destructive-foreground: #ffffff;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-#root {
-  min-height: 100vh;
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
 }
 
 .leaflet-container {
@@ -21,10 +69,26 @@ body {
   z-index: 0;
 }
 
-.leaflet-draw-toolbar {
+.leaflet-draw-toolbar,
+.pm-toolbar-container {
   z-index: 1000;
 }
 
-.pm-toolbar-container {
-  z-index: 1000;
+/* Grade de coordenadas usada no "prato" do hero. */
+.map-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 24, 20, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 20, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
