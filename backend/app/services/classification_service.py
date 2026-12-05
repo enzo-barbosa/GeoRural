@@ -30,11 +30,7 @@ from src.config import (
     CLASS_COLORS,
     CLASS_NAMES,
     CLASS_NAMES_GLOBAL,
-    CROP_COLORS,
-    CROP_NAMES,
     NUM_CLASSES,
-    SLOPE_CLASS_COLORS,
-    SLOPE_CLASS_NAMES,
 )
 from src.gee.collector import (
     get_composite_image,
@@ -42,31 +38,16 @@ from src.gee.collector import (
     search_images,
 )
 from src.gee.coverage import get_coverage, get_label_source
-from src.gee.crop_features import get_crop_feature_image
 from src.gee.preprocessor import preprocess_image
-from src.gee.topography import (
-    classify_slope,
-    compute_terrain,
-    dem_source_name,
-    elevation_stats,
-    get_dem,
-    summarize,
-)
 from src.geo.measurements import (
     compute_raster_metrics,
     polygon_mask,
     polygon_metrics,
     raster_bounds_lonlat,
 )
-from src.geo.overlay import (
-    blend,
-    colorize,
-    colorize_by_name,
-    nearest_resize,
-)
+from src.geo.overlay import colorize, colorize_by_name
 from src.geo.postprocess import majority_filter
 from src.geo.raster_io import read_geotiff
-from src.geo.relief import elevation_legend, make_relief_rgb
 from src.processing.features import extract_features_ee, get_feature_bands
 from src.processing.local_features import add_local_indices_array
 
@@ -709,147 +690,6 @@ def _save_image(image: Image.Image, job_id: str, suffix: str) -> str:
     return f"/outputs/{job_id}/{suffix}.png"
 
 
-def _rgba_from_rgb(rgb: np.ndarray, mask: np.ndarray) -> Image.Image:
-    """Adiciona transparência a um RGB fora da máscara do polígono."""
-    alpha = np.where(mask, 255, 0).astype(np.uint8)
-    return Image.fromarray(np.dstack([rgb, alpha]), mode="RGBA")
-
-
-def _compute_topography(geometry, pred_map, transform, crs, mask, job_id):
-    """Executa a análise topográfica e retorna (stats, layers)."""
-    scale = 30
-    dem = get_dem(geometry)
-    terrain = compute_terrain(dem)
-    stats = elevation_stats(terrain, geometry, scale=scale)
-
-    slope_img = classify_slope(terrain.select("slope"))
-    slope_data, _ = _download_ee_image(
-        slope_img, geometry, scale=scale, bandas=["slope_class"]
-    )
-    if slope_data is None:
-        return None, []
-
-    slope_map = slope_data[0] if slope_data.ndim == 3 else slope_data
-    slope_map = nearest_resize(slope_map, pred_map.shape).astype(np.uint8)
-
-    slope_metrics = compute_raster_metrics(
-        slope_map, transform, crs, valid_mask=mask
-    )
-    topography = summarize(stats, slope_metrics)
-    topography["dem_source"] = dem_source_name()
-    topography["dem_resolution_m"] = scale
-
-    layers = []
-
-    slope_image = _layer_image(
-        slope_map, SLOPE_CLASS_NAMES, SLOPE_CLASS_COLORS, mask
-    )
-    slope_url = _save_image(slope_image, job_id, "slope")
-    layers.append(
-        {
-            "name": "slope",
-            "label": "Declividade / Relevo",
-            "image_url": slope_url,
-            "legend": _legend(SLOPE_CLASS_NAMES, SLOPE_CLASS_COLORS),
-        }
-    )
-
-    # Mapa de relevo: hipsometria + hillshade, exibido junto dos dados.
-    relief_data, _ = _download_ee_image(
-        terrain.select(["elevation", "hillshade"]),
-        geometry,
-        scale=scale,
-    )
-    if relief_data is not None and relief_data.shape[0] >= 2:
-        elevation = nearest_resize(relief_data[0], pred_map.shape)
-        hillshade = nearest_resize(relief_data[1], pred_map.shape)
-        relief_rgb = make_relief_rgb(
-            elevation,
-            hillshade,
-            vmin=stats.get("elevation_min"),
-            vmax=stats.get("elevation_max"),
-        )
-        relief_url = _save_image(
-            _rgba_from_rgb(relief_rgb, mask), job_id, "relief"
-        )
-        vmin = stats.get("elevation_min")
-        vmax = stats.get("elevation_max")
-        legend = (
-            elevation_legend(float(vmin), float(vmax))
-            if vmin is not None and vmax is not None
-            else []
-        )
-        layers.append(
-            {
-                "name": "relief",
-                "label": "Relevo (hipsometria + hillshade)",
-                "image_url": relief_url,
-                "legend": legend,
-            }
-        )
-
-    return topography, layers
-
-
-def _compute_crop(
-    geometry,
-    pred_map,
-    transform,
-    crs,
-    mask,
-    job_id,
-    satellite,
-    start_date,
-    end_date,
-    max_cloud,
-):
-    """Executa a classificação de tipo de cultivo e retorna (stats, layer)."""
-    # Imports lazy: o classificador de cultivo (sklearn/joblib) só é carregado
-    # quando a camada de cultivo é solicitada.
-    from src.classifiers.crop_classifier import load_model as load_crop_model
-    from src.classifiers.crop_classifier import predict_crop_map
-
-    settings = get_settings()
-    model_path = Path(settings.MODELS_DIR) / "crop_classifier.pkl"
-    if not model_path.exists():
-        return None, None
-
-    scale = 10 if satellite == "sentinel2" else 30
-    feature_img = get_crop_feature_image(
-        geometry, start_date, end_date, satellite, max_cloud
-    )
-    crop_data, _ = _download_ee_image(feature_img, geometry, scale=scale)
-    if crop_data is None:
-        return None, None
-
-    features = np.moveaxis(crop_data, 0, -1)
-    features = nearest_resize(features, pred_map.shape)
-
-    model = load_crop_model(str(model_path))
-    crop_map = predict_crop_map(model, features)
-
-    # O tipo de cultivo só faz sentido em áreas agrícolas ou de pastagem.
-    crop_mask = mask & np.isin(pred_map, [1, 2])
-    if not crop_mask.any():
-        return None, None
-
-    crop_metrics = compute_raster_metrics(
-        crop_map, transform, crs, valid_mask=crop_mask
-    )
-    crop_stats = _class_areas(crop_metrics, CROP_NAMES)
-
-    crop_image = _layer_image(crop_map, CROP_NAMES, CROP_COLORS, crop_mask)
-    crop_url = _save_image(crop_image, job_id, "crop")
-
-    layer = {
-        "name": "crop",
-        "label": "Tipo de Cultivo",
-        "image_url": crop_url,
-        "legend": _legend(CROP_NAMES, CROP_COLORS),
-    }
-    return crop_stats, layer
-
-
 def new_job_id() -> str:
     """Gera o identificador da análise no mesmo formato do histórico."""
     stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
@@ -863,8 +703,8 @@ def classify_area(
     start_date: str,
     end_date: str,
     max_cloud: int,
-    include_topography: bool = True,
-    include_crop: bool = True,
+    include_topography: bool = False,
+    include_crop: bool = False,
     postprocess: bool = True,
     job_id: str | None = None,
     on_progress: ProgressCallback | None = None,
@@ -905,7 +745,6 @@ def classify_area(
         }
 
     label_source = get_label_source(coverage)
-    crop_allowed = include_crop and coverage == "brazil"
 
     _report_progress(on_progress, "searching_images", 20)
     collection = search_images(geometry, start_date, end_date, satellite, max_cloud)
@@ -987,17 +826,10 @@ def classify_area(
     classification_url = _save_image(classification_img, job_id, "classification")
 
     rgb_url = None
-    overlay_url = None
     if rgb_image is not None:
         rgb_normalized = _normalize_rgb(rgb_image)
         rgb_img = Image.fromarray(rgb_normalized, mode="RGB")
         rgb_url = _save_image(rgb_img, job_id, "rgb")
-
-        class_rgb = colorize_by_name(pred_map, class_names, CLASS_COLORS)
-        blended = blend(rgb_normalized, class_rgb, alpha=0.5)
-        blended[~mask] = rgb_normalized[~mask]
-        overlay_img = Image.fromarray(blended, mode="RGB")
-        overlay_url = _save_image(overlay_img, job_id, "overlay")
         del rgb_image
 
     # Medidas geométricas reais
@@ -1023,36 +855,7 @@ def classify_area(
     ]
 
     topography = None
-    if include_topography:
-        _report_progress(on_progress, "topography", 88)
-        try:
-            topography, topo_layers = _compute_topography(
-                geometry, pred_map, transform, crs, mask, job_id
-            )
-            layers.extend(topo_layers)
-        except Exception:  # noqa: BLE001
-            topography = None
-
     crop_stats = None
-    if crop_allowed:
-        _report_progress(on_progress, "crop", 94)
-        try:
-            crop_stats, crop_layer = _compute_crop(
-                geometry,
-                pred_map,
-                transform,
-                crs,
-                mask,
-                job_id,
-                satellite,
-                start_date,
-                end_date,
-                max_cloud,
-            )
-            if crop_layer:
-                layers.append(crop_layer)
-        except Exception:  # noqa: BLE001
-            crop_stats = None
 
     gc.collect()
     _log_memory("after layers")
@@ -1087,6 +890,6 @@ def classify_area(
         "layers": layers,
         "classification_image_url": classification_url,
         "rgb_image_url": rgb_url,
-        "overlay_image_url": overlay_url,
+        "overlay_image_url": None,
         "bounds": bounds,
     }

@@ -9,6 +9,7 @@ import {
   Satellite,
   Globe2,
   Save,
+  Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -31,21 +32,10 @@ import { apiErrorMessage } from '@/lib/errors'
 import type { ClassifierName, ClassifyRequest } from '@/types/api'
 
 const CLASSIFIER_OPTIONS = [
-  { value: 'auto', label: 'Automático (recomendado)' },
   { value: 'ensemble', label: 'Ensemble (RF + SVM + U-Net)' },
-  { value: 'random_forest', label: 'Random Forest (domínio)' },
-  { value: 'svm', label: 'SVM (domínio)' },
+  { value: 'random_forest', label: 'Random Forest' },
+  { value: 'svm', label: 'SVM' },
   { value: 'unet_cnn', label: 'U-Net (Brasil, Sentinel-2)' },
-  { value: 'sp_ensemble', label: 'Regional SP (experimental)' },
-] as const
-
-const CLASS_LEGEND = [
-  { name: 'Vegetação Nativa', color: '#1a5276' },
-  { name: 'Pastagem', color: '#0E6B3D' },
-  { name: 'Agricultura', color: '#2ecc71' },
-  { name: 'Solo Exposto', color: '#f39c12' },
-  { name: 'Área Construída', color: '#e74c3c' },
-  { name: 'Água', color: '#2e86de' },
 ] as const
 
 export function Classify() {
@@ -58,21 +48,17 @@ export function Classify() {
 
   const [polygon, setPolygon] = useState<number[][][] | null>(null)
   const [focus, setFocus] = useState<MapFocus | null>(null)
-  const [marker, setMarker] = useState<[number, number] | null>(null)
   const [satellite, setSatellite] = useState<'sentinel2' | 'landsat8'>('sentinel2')
-  const [classifier, setClassifier] = useState<ClassifierName>('auto')
+  const [classifier, setClassifier] = useState<ClassifierName>('ensemble')
   const [coverage, setCoverage] = useState<'brazil' | 'global' | null>(null)
   const [startDate, setStartDate] = useState('2023-01-01')
   const [endDate, setEndDate] = useState('2023-12-31')
-  const [maxCloud, setMaxCloud] = useState(80)
-  const [includeTopography, setIncludeTopography] = useState(true)
-  const [includeCrop, setIncludeCrop] = useState(true)
-  const [postprocess, setPostprocess] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const [activeAreaId, setActiveAreaId] = useState<number | null>(null)
   const [activeAreaName, setActiveAreaName] = useState<string | null>(null)
   const [areaNameInput, setAreaNameInput] = useState('')
+  const [areaDescriptionInput, setAreaDescriptionInput] = useState('')
   const [areaMessage, setAreaMessage] = useState<string | null>(null)
   const [analysisName, setAnalysisName] = useState('')
   const [mapKey, setMapKey] = useState(0)
@@ -103,7 +89,9 @@ export function Classify() {
       })
       setCoverage(result.coverage)
       if (result.coverage === 'global') {
-        setIncludeCrop(false)
+        setClassifier((current) =>
+          current === 'unet_cnn' ? 'ensemble' : current
+        )
       }
     } catch {
       // A cobertura é apenas informativa; a classificação continua disponível.
@@ -126,7 +114,6 @@ export function Classify() {
   const handlePolygonRemove = useCallback(() => {
     setPolygon(null)
     setCoverage(null)
-    setIncludeCrop(true)
     setActiveAreaId(null)
     setActiveAreaName(null)
     setSearchParams({}, { replace: true })
@@ -165,13 +152,16 @@ export function Classify() {
 
     setAreaMessage(null)
     try {
+      const description = areaDescriptionInput.trim()
       const area = await createArea.mutateAsync({
         name,
+        description: description || null,
         polygon: { type: 'Polygon', coordinates: polygon },
       })
       setActiveAreaId(area.id)
       setActiveAreaName(area.name)
       setAreaNameInput('')
+      setAreaDescriptionInput('')
       setAreaMessage('Área salva em Minhas áreas.')
       setSearchParams({ area_id: String(area.id) }, { replace: true })
     } catch (err) {
@@ -190,7 +180,6 @@ export function Classify() {
         zoom: selection.bbox ? undefined : 14,
         id: Date.now(),
       })
-      setMarker([selection.lat, selection.lon])
       // Ao buscar um novo local, começa uma área nova.
       handlePolygonRemove()
     },
@@ -221,10 +210,7 @@ export function Classify() {
       classifier,
       start_date: startDate,
       end_date: endDate,
-      max_cloud: maxCloud,
-      include_topography: includeTopography,
-      include_crop: coverage === 'global' ? false : includeCrop,
-      postprocess,
+      max_cloud: 80,
       area_id: activeAreaId,
       name: analysisName.trim() || null,
     }
@@ -275,19 +261,38 @@ export function Classify() {
                   initialPolygon={polygon}
                   disabled={classifyMutation.isPending}
                   focus={focus}
-                  marker={marker}
                 />
                 {polygon ? (
-                  <div className="mt-4 flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded-lg">
-                    <CheckCircle className="h-5 w-5" />
-                    <span>Área definida! Ajuste as configurações ao lado.</span>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-green-50 p-3 text-green-700">
+                    <span className="flex items-center gap-2">
+                      <CheckCircle className="h-5 w-5 flex-shrink-0" />
+                      Área definida! Ajuste as configurações ao lado.
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handlePolygonRemove}
+                      className="gap-1.5 text-green-800 hover:bg-green-100"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Limpar seleção
+                    </Button>
                   </div>
                 ) : (
-                  <div className="mt-4 flex items-center gap-2 text-yellow-700 bg-yellow-50 p-3 rounded-lg">
-                    <AlertTriangle className="h-5 w-5" />
-                    <span>Desenhe uma área no mapa usando a ferramenta de polígono</span>
+                  <div className="mt-4 flex items-start gap-2 rounded-lg bg-yellow-50 p-3 text-yellow-800">
+                    <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" />
+                    <span>
+                      Use as ferramentas no canto superior esquerdo do mapa para
+                      desenhar um polígono, retângulo ou círculo.
+                    </span>
                   </div>
                 )}
+                <p className="mt-2 text-xs text-muted">
+                  Durante o desenho, use o botão de remover último vértice para
+                  voltar um ponto. As ferramentas de edição e remoção também
+                  ficam no mapa.
+                </p>
                 {coverage && (
                   <div className="mt-3 flex items-center gap-2 text-sm text-blue-700 bg-blue-50 p-3 rounded-lg">
                     <Globe2 className="h-4 w-4" />
@@ -336,12 +341,21 @@ export function Classify() {
                       </Button>
                     </div>
                   ) : polygon ? (
-                    <div className="flex gap-2">
+                    <div className="space-y-2">
                       <input
                         value={areaNameInput}
                         onChange={(event) => setAreaNameInput(event.target.value)}
                         placeholder="Nome da área (ex.: Fazenda Boa Vista)"
-                        className="w-full h-10 rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                        className="h-10 w-full rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                      />
+                      <textarea
+                        value={areaDescriptionInput}
+                        onChange={(event) =>
+                          setAreaDescriptionInput(event.target.value)
+                        }
+                        placeholder="Descrição da área (opcional)"
+                        rows={2}
+                        className="w-full resize-none rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                       />
                       <Button
                         type="button"
@@ -350,7 +364,7 @@ export function Classify() {
                           void handleSaveArea()
                         }}
                         disabled={createArea.isPending}
-                        className="gap-1.5 whitespace-nowrap"
+                        className="w-full gap-1.5"
                       >
                         <Save className="h-4 w-4" />
                         {createArea.isPending ? 'Salvando...' : 'Salvar área'}
@@ -380,7 +394,16 @@ export function Classify() {
                     <Label htmlFor="satellite">Satélite</Label>
                     <Select
                       value={satellite}
-                      onValueChange={(v: string) => setSatellite(v as 'sentinel2' | 'landsat8')}
+                      onValueChange={(v: string) => {
+                        const next = v as 'sentinel2' | 'landsat8'
+                        setSatellite(next)
+                        if (
+                          next !== 'sentinel2' &&
+                          classifier === 'unet_cnn'
+                        ) {
+                          setClassifier('ensemble')
+                        }
+                      }}
                       options={[
                         { value: 'sentinel2', label: 'Sentinel-2 (10m)' },
                         { value: 'landsat8', label: 'Landsat 8 (30m)' },
@@ -390,55 +413,40 @@ export function Classify() {
                     />
                   </div>
 
-                  <details className="rounded-lg border border-gray-200 p-3">
-                    <summary className="cursor-pointer text-sm font-medium text-gray-700">
-                      Avançado — escolher modelo
-                    </summary>
-                    <p className="mt-1 text-xs text-gray-500">
-                      O padrão escolhe automaticamente o especialista do Brasil
-                      ou a base global.
-                    </p>
-                    <div className="mt-3">
-                      <Label htmlFor="classifier">Classificador</Label>
-                      <Select
-                        value={classifier}
-                        onValueChange={(v: string) =>
-                          setClassifier(v as ClassifierName)
+                  <div>
+                    <Label htmlFor="classifier">Modelo</Label>
+                    <Select
+                      value={classifier}
+                      onValueChange={(v: string) =>
+                        setClassifier(v as ClassifierName)
+                      }
+                      options={CLASSIFIER_OPTIONS.map((opt) => {
+                        const unetDisabled =
+                          opt.value === 'unet_cnn' &&
+                          (!modelsStatus?.brazil_unet ||
+                            satellite !== 'sentinel2' ||
+                            coverage === 'global')
+                        return {
+                          value: opt.value,
+                          label: unetDisabled
+                            ? `${opt.label} (indisponível)`
+                            : opt.label,
+                          disabled: unetDisabled,
                         }
-                        options={CLASSIFIER_OPTIONS.map((opt) => {
-                          const unetDisabled =
-                            opt.value === 'unet_cnn' &&
-                            (!modelsStatus?.brazil_unet ||
-                              satellite !== 'sentinel2')
-                          const spDisabled =
-                            opt.value === 'sp_ensemble' &&
-                            !(modelsStatus?.sp_rf && modelsStatus?.sp_svm)
-                          const disabled = unetDisabled || spDisabled
-                          return {
-                            value: opt.value,
-                            label: disabled
-                              ? `${opt.label} (indisponível)`
-                              : opt.label,
-                            disabled,
-                          }
-                        })}
-                        placeholder="Selecione o classificador"
-                        className="mt-2"
-                      />
-                    </div>
+                      })}
+                      placeholder="Selecione o modelo"
+                      className="mt-2"
+                    />
+                    <p className="mt-1 text-xs text-muted">
+                      A U-Net exige Sentinel-2 e uma área no Brasil.
+                    </p>
                     {!hasModels && (
                       <p className="mt-2 text-sm text-yellow-600">
                         Nenhum modelo treinado encontrado. Treine antes de
                         classificar.
                       </p>
                     )}
-                    {coverage === 'global' && (
-                      <p className="mt-2 text-xs text-gray-500">
-                        Fora do Brasil não há tipo de cultivo nem U-Net; usa-se
-                        RF/SVM globais.
-                      </p>
-                    )}
-                  </details>
+                  </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -463,80 +471,10 @@ export function Classify() {
                     </div>
                   </div>
 
-<div>
-                      <Label htmlFor="max_cloud">Máximo de Cobertura de Nuvens (%): {maxCloud}</Label>
-                      <input
-                        id="max_cloud"
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={5}
-                        value={maxCloud}
-                        onChange={(e) => setMaxCloud(Number(e.target.value))}
-                        className="mt-2 w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
-                      />
-                    </div>
-
-                  <div className="border-t pt-4 space-y-3">
-                    <Label className="font-medium">Análises adicionais</Label>
-                    <label className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={includeTopography}
-                        onChange={(e) => setIncludeTopography(e.target.checked)}
-                        className="h-4 w-4 accent-primary"
-                      />
-                      Análise topográfica (elevação, declividade)
-                    </label>
-                    <label
-                      className={`flex items-center gap-2 text-sm ${
-                        coverage === 'global'
-                          ? 'text-gray-400'
-                          : 'text-gray-700'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={includeCrop && coverage !== 'global'}
-                        onChange={(e) => setIncludeCrop(e.target.checked)}
-                        disabled={coverage === 'global'}
-                        className="h-4 w-4 accent-primary"
-                      />
-                      Tipo de cultivo (série NDVI/EVI)
-                    </label>
-                    {coverage === 'global' && (
-                      <p className="text-xs text-gray-500">
-                        Disponível apenas para áreas no Brasil.
-                      </p>
-                    )}
-                    <label className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={postprocess}
-                        onChange={(e) => setPostprocess(e.target.checked)}
-                        className="h-4 w-4 accent-primary"
-                      />
-                      Suavizar classificação (maioria 3×3)
-                    </label>
-                    <p className="text-xs text-gray-500">
-                      Reduz ruído pixel a pixel e melhora a leitura visual.
-                    </p>
-                  </div>
-
-                  <div className="border-t pt-6">
-                    <Label className="font-medium">Legenda das Classes</Label>
-                    <div className="mt-3 space-y-2">
-                      {CLASS_LEGEND.map((cls) => (
-                        <div key={cls.name} className="flex items-center gap-3">
-                          <div
-                            className="w-4 h-4 rounded"
-                            style={{ backgroundColor: cls.color }}
-                          />
-                          <span className="text-sm text-gray-700">{cls.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <p className="text-xs text-muted">
+                    As datas definem o período do mosaico mediano. Não é uma
+                    imagem de um único dia.
+                  </p>
 
                   <div className="border-t pt-6">
                     <Label htmlFor="analysis_name">Nome da análise (opcional)</Label>

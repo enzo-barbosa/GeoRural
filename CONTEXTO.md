@@ -72,24 +72,25 @@
   - Treinado só nos polos Piracicaba, Ribeirão Preto e Barretos, com 15 features
     (9 originais + NDWI/MNDWI/SAVI/EVI/NBR/brilho).
   - Opção **“Regional SP (experimental)”** no modo Avançado (`sp_ensemble`).
-- **Pós-processamento**: filtro de maioria 3×3 opcional (`postprocess`), aplicado
-  antes das métricas/camadas. Ganho medido: **+1,29 pp** e Kappa +0,017 no tile
-  de Piracicaba.
+- **Pós-processamento**: filtro de maioria 3×3 fixo no backend (`postprocess`),
+  aplicado antes das métricas/camadas. Ganho medido: **+1,29 pp** e Kappa +0,017
+  no tile de Piracicaba.
 - **Calibração**: scripts/relatórios com ECE, MCE, Brier, NLL e reliability
   diagram em `outputs/v2/calibration/` (SP, Brasil e global).
-- **Topografia**: camada `relief` (hipsometria + hillshade) exibida junto dos
-  dados no card de topografia; fonte NASADEM (GLO-30 via
-  `GEORURAL_DEM_SOURCE=GLO30`).
+- **Topografia e cultivo**: removidos da classificação web, da página de
+  Resultados e do PDF. Permanecem no app Streamlit legado (`src/app`), com
+  NASADEM/GLO-30.
 - **Frontend**:
-  - “Automático (Ensemble)” como padrão; modelos individuais em **Avançado**.
-  - Badge de cobertura (Brasil/Global), legenda com Água, confiança média
-    rotulada como “não calibrada”.
-  - Cultivo desabilitado fora do Brasil; U-Net só Sentinel-2/Brasil.
+  - Classificar com seleção direta de modelo: Ensemble, Random Forest, SVM e U-Net.
+  - Resultados com três cards de resumo, três medidas, **um mapa por vez com
+    abas** (classificação e mapa real com contorno da área), legenda das 6
+    classes e áreas ociosas.
+  - Sem topografia, declividade, relevo ou tipo de cultivo na web.
+  - U-Net só Sentinel-2/Brasil; cobertura Brasil/Global.
   - **Busca por local**: aceita endereço (Nominatim/OSM via
-    `GET /api/geocode`) ou coordenadas `lat, lon`; o mapa voa até o ponto e
-    mostra um marcador. O backend faz proxy do Nominatim com `User-Agent`,
-    throttle (~1 req/s), cache em memória e **deduplicação** de resultados
-    (mesmo local a <10 km).
+    `GET /api/geocode`) ou coordenadas `lat, lon`; o mapa voa até o ponto. O
+    backend faz proxy do Nominatim com `User-Agent`, throttle (~1 req/s),
+    cache em memória e **deduplicação** de resultados (mesmo local a <10 km).
   - **Limite de área**: aceita até `MAX_CLASSIFY_PIXELS` (6M px; ~60 mil ha
     em 10 m). Acima disso retorna erro amigável. Downloads grandes usam
     menos bandas por requisição (1 banda quando necessário) para não
@@ -100,8 +101,21 @@
   - **Perfil** (`/profile`): editar nome/email, trocar senha e excluir a
     conta. A exclusão remove análises, arquivos e áreas do usuário
     (`PATCH/DELETE /api/auth/me`).
+  - **Classificar**: mapa com ferramentas de **polígono, retângulo, círculo,
+    edição, remoção e “remover último vértice”**; seleção única (uma nova
+    forma substitui a anterior) e sem marcador da busca. Modelos diretos:
+    Ensemble, Random Forest, SVM e U-Net. As opções de nuvem, análises
+    adicionais e legenda foram removidas; ao salvar a área, há campo de
+    descrição.
   - **“Resultados”** aponta para `/analyses` (histórico); `/results?job_id=...`
     permanece como detalhe de uma análise.
+  - **Página de Resultados**: três cards de resumo (satélite, classificador,
+    cobertura), três medidas (área, perímetro, pixels), **um mapa por vez com
+    abas** (classificação e mapa real com contorno da área), legenda das 6
+    classes, áreas ociosas e exportação PDF/CSV/PNG. Sem Job, imagens, talhões,
+    pós-processado, topografia ou cultivo.
+  - **Relatórios**: PDF com resumo, mapa de classificação, distribuição e áreas
+    ociosas; CSV sem talhões; PNG de classificação.
   - **Landing e visual**: direção “atlas de campo”, base branca/preta com
     detalhes verdes, Manrope + IBM Plex Mono e grade de coordenadas sutil.
 - **Verificação**: `ruff` OK; **171 testes** no container; `npm run build` OK;
@@ -120,9 +134,9 @@
   F1: Cana 0,666 · Citros 0,664 · Pastagem 0,654 · Soja 0,680 · **Milho 0,355**.
 - A validação em bioma/região inteira é bem mais difícil que o hold-out por
   blocos (~0,73) e evita otimismo espacial.
-- GEE E2E validado com os modelos full: Brasil (`auto`, ensemble, 6 classes,
-  topografia, cultivo), global (WorldCover, RF+SVM, cultivo bloqueado) e SP
-  (`sp_ensemble`, com relevo).
+- GEE E2E validado com os modelos full: Brasil (ensemble, 6 classes,
+  classificação e mapa real com contorno), global (WorldCover, RF+SVM) e SP
+  (`sp_ensemble`).
 - **Atenção:** o projeto GEE atingiu a cota de compute do tier não comercial e
   entrou em modo restrito; novas extrações grandes podem ser limitadas.
 

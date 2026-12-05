@@ -1,6 +1,6 @@
 """Pydantic schemas for classification API."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Literal
 
 from pydantic import (
@@ -41,8 +41,8 @@ class ClassifyRequest(BaseModel):
     start_date: date
     end_date: date
     max_cloud: int = Field(default=80, ge=0, le=100)
-    include_topography: bool = True
-    include_crop: bool = True
+    include_topography: bool = False
+    include_crop: bool = False
     postprocess: bool = True
     area_id: int | None = None
     name: str | None = Field(default=None, max_length=160)
@@ -61,7 +61,7 @@ class ClassifyRequest(BaseModel):
             raise ValueError(
                 "A data inicial não pode ser posterior à data final."
             )
-        if self.end_date > date.today():
+        if self.end_date > datetime.now(UTC).date():
             raise ValueError("A data final não pode estar no futuro.")
         return self
 

@@ -16,15 +16,16 @@ Aplicação para classificação do uso e cobertura do solo em propriedades rura
 - **6 classes:** Vegetação Nativa, Pastagem, Agricultura, Solo Exposto, Área Construída e Água
 - Classificação com Random Forest, SVM e U-Net CNN, incluindo **ensemble por votação suave**
 - **Modelo regional de São Paulo** (`sp_ensemble`) e índices locais (NDWI, MNDWI, SAVI, EVI, NBR)
-- **Pós-processamento** por maioria 3×3 e **relatório de calibração** (ECE/Brier/NLL)
-- Medidas reais (área/perímetro), topografia (NASADEM/GLO-30) e **mapa de relevo** com hipsometria + hillshade
-- Tipo de cultivo (Brasil) e interface web React com mapa Leaflet
+- **Pós-processamento** por maioria 3×3 (fixo no backend) e **relatório de calibração** (ECE/Brier/NLL)
+- Medidas reais (área/perímetro) e **relatório em PDF/CSV/PNG**
+- Interface web React com mapa Leaflet e **alternância entre classificação e mapa real com contorno da área**
+- App Streamlit legado com topografia (NASADEM/GLO-30) e tipo de cultivo (Brasil)
 - **Busca por endereço ou coordenadas** (Nominatim/OSM) que centraliza o mapa no local
 - **Perfil do usuário**: editar nome/email, trocar senha e excluir a conta (com remoção das análises e arquivos)
 - **Layout responsivo** com header compartilhado e menu lateral no mobile
 - **Login/cadastro** com sessão em cookie httpOnly e senhas com Argon2
 - **Áreas salvas e histórico** de análises por usuário, com reabertura de resultados
-- **Relatório PDF completo** por análise, com mapas, distribuição das classes e topografia
+- **Relatório PDF completo** por análise, com classificação, distribuição das classes e áreas ociosas
 - **Classificação em segundo plano** com progresso por etapa e botão de reprocessar
 - **Exclusão de análises** com remoção dos mapas e limpeza de arquivos órfãos
 - **Memória controlada:** modelos liberados ao fim de cada análise (configurável)

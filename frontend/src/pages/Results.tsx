@@ -1,20 +1,17 @@
 import { useState, type ComponentType } from 'react'
 import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import {
+  AlertCircle,
   ArrowLeft,
+  Brain,
   Download,
+  FileText,
+  History,
   Image as ImageIcon,
   Layers,
-  BarChart2,
-  AlertCircle,
-  Brain,
-  Ruler,
-  Mountain,
-  Sprout,
-  RotateCcw,
-  History,
-  FileText,
   Loader2,
+  RotateCcw,
+  Ruler,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -44,35 +41,62 @@ const CLASS_COLORS: Record<string, string> = {
   'Água': '#2e86de',
 }
 
-const CROP_COLORS: Record<string, string> = {
-  'Cana-de-açúcar': '#8e44ad',
-  'Citros': '#f1c40f',
-  'Pastagem': '#0E6B3D',
-  'Soja': '#16a085',
-  'Milho': '#e67e22',
+const CLASS_LEGEND = [
+  { label: 'Vegetação Nativa', color: '#1a5276' },
+  { label: 'Pastagem', color: '#0E6B3D' },
+  { label: 'Agricultura', color: '#2ecc71' },
+  { label: 'Solo Exposto', color: '#f39c12' },
+  { label: 'Área Construída', color: '#e74c3c' },
+  { label: 'Água', color: '#2e86de' },
+]
+
+const OCIOUS_CLASSES: { label: string; names: string[] }[] = [
+  { label: 'Solo Exposto', names: ['Solo Exposto'] },
+  { label: 'Pastagem', names: ['Pastagem', 'Pastagem / Veg. Herbácea'] },
+]
+
+const CLASSIFIER_LABELS: Record<string, string> = {
+  auto: 'Automático',
+  ensemble: 'Ensemble',
+  random_forest: 'Random Forest',
+  svm: 'SVM',
+  unet_cnn: 'U-Net',
+  brazil_rf: 'Random Forest (Brasil)',
+  brazil_svm: 'SVM (Brasil)',
+  brazil_unet: 'U-Net (Brasil)',
+  global_rf: 'Random Forest (Global)',
+  global_svm: 'SVM (Global)',
+  sp_rf: 'Random Forest (SP)',
+  sp_svm: 'SVM (SP)',
+  sp_ensemble: 'Ensemble regional SP',
 }
 
-function MeasurementCard({
+function SummaryCard({
   icon: Icon,
   label,
   value,
+  sub,
   accent,
 }: {
   icon: ComponentType<{ className?: string }>
   label: string
   value: string
+  sub?: string
   accent: string
 }) {
   return (
     <Card>
       <CardContent className="py-4">
         <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-lg ${accent}`}>
+          <div className={`rounded-lg p-2 ${accent}`}>
             <Icon className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-sm text-gray-500">{label}</p>
-            <p className="font-semibold text-gray-900">{value}</p>
+            <p className="truncate font-semibold text-gray-900">{value}</p>
+            {sub && (
+              <p className="truncate text-xs text-gray-500">{sub}</p>
+            )}
           </div>
         </div>
       </CardContent>
@@ -84,22 +108,23 @@ export function Results() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const jobId = searchParams.get('job_id')
-  const [activeTab, setActiveTab] = useState<'real' | 'classification' | 'overlay'>('classification')
-  const [overlayAlpha, setOverlayAlpha] = useState(0.5)
 
   const { data: analysis, isLoading, isError } = useAnalysis(jobId)
   const retryMutation = useRetryAnalysis()
   const [retryError, setRetryError] = useState<string | null>(null)
   const [isReportLoading, setIsReportLoading] = useState(false)
   const [reportError, setReportError] = useState<string | null>(null)
+  const [activeMap, setActiveMap] = useState<'classification' | 'original'>(
+    'classification'
+  )
   const result = analysis?.result ?? null
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-canvas">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto" />
-          <p className="mt-4 text-gray-600">Carregando resultados...</p>
+          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="mt-4 text-muted">Carregando resultados...</p>
         </div>
       </div>
     )
@@ -107,11 +132,13 @@ export function Results() {
 
   if (isError || !analysis) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-canvas px-4">
         <Card className="w-full max-w-md">
           <CardContent className="py-12 text-center">
-            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-gray-900">Resultado não encontrado</h2>
+            <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
+            <h2 className="text-xl font-bold text-gray-900">
+              Resultado não encontrado
+            </h2>
             <p className="mt-2 text-gray-600">
               {jobId
                 ? 'Esta análise não existe ou não pertence à sua conta.'
@@ -139,10 +166,10 @@ export function Results() {
     }
 
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-canvas px-4">
         <Card className="w-full max-w-md">
           <CardContent className="py-12 text-center">
-            <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
             <h2 className="text-xl font-bold text-gray-900">Análise falhou</h2>
             <p className="mt-2 text-gray-600">
               {analysis.error ?? 'Erro desconhecido na classificação.'}
@@ -174,7 +201,7 @@ export function Results() {
                   className="inline-flex items-center gap-1 text-gray-600 hover:text-gray-900"
                 >
                   <History className="h-4 w-4" />
-                  Histórico
+                  Resultados
                 </Link>
               </div>
             </div>
@@ -189,10 +216,10 @@ export function Results() {
     const queued = analysis.status === 'queued'
 
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-canvas px-4">
         <Card className="w-full max-w-md">
           <CardContent className="py-12 text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent mx-auto" />
+            <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
             <h2 className="mt-4 text-xl font-bold text-gray-900">
               {queued ? 'Análise na fila' : 'Processando análise'}
             </h2>
@@ -208,7 +235,7 @@ export function Results() {
             <p className="mt-2 text-sm text-gray-500">{progress}%</p>
             <p className="mt-5 text-sm text-gray-500">
               A classificação roda em segundo plano. Você pode sair desta
-              página e voltar depois pelo histórico.
+              página e voltar depois pela página Resultados.
             </p>
             <div className="mt-6 flex justify-center gap-4 text-sm">
               <Button
@@ -223,7 +250,7 @@ export function Results() {
                 className="inline-flex items-center gap-1 text-gray-600 hover:text-gray-900"
               >
                 <History className="h-4 w-4" />
-                Histórico
+                Resultados
               </Link>
             </div>
           </CardContent>
@@ -235,25 +262,48 @@ export function Results() {
   const classAreas = result.class_areas ?? []
   const layers = result.layers ?? []
   const stats = result.stats ?? []
-  const reliefLayer = layers.find((layer) => layer.name === 'relief')
-  const slopeLayer = layers.find((layer) => layer.name === 'slope')
+  const classificationLayer = layers.find(
+    (layer) => layer.name === 'classification'
+  ) ?? {
+    name: 'classification',
+    label: 'Uso e Cobertura do Solo',
+    image_url: result.classification_image_url,
+    legend: [],
+  }
+  const barColors = stats.map(
+    (item) => CLASS_COLORS[item.class_name] ?? '#888888'
+  )
+  const classifierLabel =
+    CLASSIFIER_LABELS[result.classifier] ??
+    result.classifier.replace(/_/g, ' ')
+
+  const polygonRing =
+    analysis.geojson?.coordinates?.[0] ??
+    (result.bounds
+      ? [
+          [result.bounds[0][1], result.bounds[0][0]],
+          [result.bounds[1][1], result.bounds[0][0]],
+          [result.bounds[1][1], result.bounds[1][0]],
+          [result.bounds[0][1], result.bounds[1][0]],
+          [result.bounds[0][1], result.bounds[0][0]],
+        ]
+      : null)
 
   const handleDownloadCSV = () => {
-    const headers = ['Classe', 'Area (ha)', 'Pixels', 'Proporcao (%)', 'Talhoes']
-    const rows = classAreas.map((s) => [
-      s.class_name,
-      s.area_ha.toFixed(4),
-      s.pixels.toString(),
-      s.percent.toFixed(2),
-      s.parcels.toString(),
+    const headers = ['Classe', 'Area (ha)', 'Pixels', 'Proporcao (%)']
+    const rows = classAreas.map((item) => [
+      item.class_name,
+      item.area_ha.toFixed(4),
+      item.pixels.toString(),
+      item.percent.toFixed(2),
     ])
-    const csv = [headers, ...rows].map((r) => r.join(',')).join('\n')
+    const csv = [headers, ...rows].map((row) => row.join(',')).join('\n')
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `resultado_classificacao_${result.job_id}.csv`
-    a.click()
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `resultado_classificacao_${result.job_id}.csv`
+    link.click()
     URL.revokeObjectURL(url)
   }
 
@@ -278,18 +328,16 @@ export function Results() {
   }
 
   const handleDownloadPNG = (imageUrl: string, filename: string) => {
-    const a = document.createElement('a')
-    a.href = imageUrl
-    a.download = filename
-    a.click()
+    const link = document.createElement('a')
+    link.href = imageUrl
+    link.download = filename
+    link.click()
   }
-
-  const barColors = stats.map((s) => CLASS_COLORS[s.class_name] || '#888888')
 
   return (
     <div className="bg-canvas">
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="mb-6 flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
@@ -298,113 +346,59 @@ export function Results() {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              {analysis.name ?? 'Resultados da Classificação'}
-            </h1>
-            <p className="text-sm text-muted">Job: {result.job_id}</p>
-          </div>
+          <h1 className="min-w-0 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            {analysis.name ?? 'Resultados da Classificação'}
+          </h1>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardContent className="py-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <ImageIcon className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Satélite</p>
-                  <p className="font-semibold text-gray-900">{result.satellite.toUpperCase()}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="py-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <Brain className="h-5 w-5 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Classificador</p>
-                  <p className="font-semibold text-gray-900">
-                    {result.classifier.replace('_', ' ').toUpperCase()}
-                  </p>
-                  {result.models_used?.length > 0 && (
-                    <p className="text-xs text-gray-500">
-                      {result.models_used.join(' + ')}
-                    </p>
-                  )}
-                  {result.postprocessed && (
-                    <p className="text-xs text-gray-500">
-                      Pós-processado (maioria 3×3)
-                    </p>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="py-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-sky-100 rounded-lg">
-                  <Layers className="h-5 w-5 text-sky-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Cobertura</p>
-                  <p className="font-semibold text-gray-900">
-                    {result.coverage === 'global' ? 'Global' : 'Brasil'}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {result.label_source ?? '—'}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="py-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Layers className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Imagens</p>
-                  <p className="font-semibold text-gray-900">{result.num_images}</p>
-                  {result.confidence_mean != null && (
-                    <p className="text-xs text-gray-500">
-                      Confiança média (não calibrada):{' '}
-                      {(result.confidence_mean * 100).toFixed(1)}%
-                    </p>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <SummaryCard
+            icon={ImageIcon}
+            label="Satélite"
+            value={result.satellite.toUpperCase()}
+            accent="bg-blue-100 text-blue-600"
+          />
+          <SummaryCard
+            icon={Brain}
+            label="Classificador"
+            value={classifierLabel}
+            sub={
+              result.models_used?.length
+                ? result.models_used
+                    .map(
+                      (name) =>
+                        CLASSIFIER_LABELS[name] ??
+                        name.replace(/_/g, ' ')
+                    )
+                    .join(' + ')
+                : undefined
+            }
+            accent="bg-green-100 text-green-600"
+          />
+          <SummaryCard
+            icon={Layers}
+            label="Cobertura"
+            value={result.coverage === 'global' ? 'Global' : 'Brasil'}
+            sub={result.label_source ?? undefined}
+            accent="bg-sky-100 text-sky-600"
+          />
         </div>
 
         {result.measurements && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-            <MeasurementCard
+          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <SummaryCard
               icon={Ruler}
               label="Área total"
               value={`${result.measurements.total_area_ha.toLocaleString('pt-BR')} ha`}
               accent="bg-emerald-100 text-emerald-600"
             />
-            <MeasurementCard
+            <SummaryCard
               icon={Ruler}
               label="Perímetro"
               value={`${result.measurements.perimeter_m.toLocaleString('pt-BR')} m`}
               accent="bg-sky-100 text-sky-600"
             />
-            <MeasurementCard
-              icon={Layers}
-              label="Talhões (por classe)"
-              value={result.measurements.parcels.toLocaleString('pt-BR')}
-              accent="bg-amber-100 text-amber-600"
-            />
-            <MeasurementCard
+            <SummaryCard
               icon={ImageIcon}
               label="Pixels analisados"
               value={result.measurements.total_pixels.toLocaleString('pt-BR')}
@@ -413,111 +407,71 @@ export function Results() {
           </div>
         )}
 
-        {result.bounds && layers.length > 0 && (
+        {result.bounds && (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>Sobreposição no Mapa</CardTitle>
+              <CardTitle>Mapa de Classificação</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResultMap
-                bounds={result.bounds}
-                rgbImageUrl={result.rgb_image_url}
-                layers={layers}
-              />
-              <div className="mt-4 space-y-3">
-                {layers.map((layer) => (
-                  <div key={layer.name}>
-                    <p className="text-sm font-medium text-gray-700 mb-1">{layer.label}</p>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
-                      {layer.legend.map((item) => (
-                        <span key={item.label} className="flex items-center gap-1">
-                          <span
-                            className="inline-block w-3 h-3 rounded"
-                            style={{ backgroundColor: item.color }}
-                          />
-                          {item.label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Tabs
+                value={activeMap}
+                onValueChange={(value: string) =>
+                  setActiveMap(value as 'classification' | 'original')
+                }
+                className="w-full"
+              >
+                <TabsList className="mb-4 grid w-full grid-cols-2">
+                  <TabsTrigger value="classification">
+                    <Layers className="mr-2 h-4 w-4" />
+                    Classificação
+                  </TabsTrigger>
+                  <TabsTrigger value="original">
+                    <ImageIcon className="mr-2 h-4 w-4" />
+                    Imagem real
+                  </TabsTrigger>
+                </TabsList>
+
+                <ResultMap
+                  bounds={result.bounds}
+                  layers={
+                    activeMap === 'classification'
+                      ? [classificationLayer]
+                      : []
+                  }
+                  polygon={activeMap === 'original' ? polygonRing : null}
+                  className="h-[360px] sm:h-[460px] lg:h-[560px]"
+                  layerOpacity={1}
+                  showLayersControl={false}
+                />
+              </Tabs>
+
+              <p className="mt-2 text-xs text-muted">
+                {activeMap === 'classification'
+                  ? 'Cada pixel é exibido com a classe identificada pelo modelo.'
+                  : 'Mapa de satélite real com o contorno da área analisada, sem classificação sobreposta.'}
+              </p>
+
+              {CLASS_LEGEND.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
+                  {CLASS_LEGEND.map((item) => (
+                    <span
+                      key={item.label}
+                      className="flex items-center gap-1.5"
+                    >
+                      <span
+                        className="inline-block h-3 w-3 rounded"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
 
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Mapa de Classificação</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Tabs value={activeTab} onValueChange={(value: string) => setActiveTab(value as 'real' | 'classification' | 'overlay')} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-4">
-                <TabsTrigger value="real" disabled={!result.rgb_image_url}>
-                  <ImageIcon className="mr-2 h-4 w-4" />
-                  Imagem Real
-                </TabsTrigger>
-                <TabsTrigger value="classification">
-                  <Layers className="mr-2 h-4 w-4" />
-                  Classificação
-                </TabsTrigger>
-                <TabsTrigger value="overlay" disabled={!result.rgb_image_url}>
-                  <BarChart2 className="mr-2 h-4 w-4" />
-                  Sobreposta
-                </TabsTrigger>
-              </TabsList>
-
-              <div className="relative aspect-square max-h-[600px] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                {activeTab === 'real' && result.rgb_image_url && (
-                  <img
-                    src={result.rgb_image_url}
-                    alt="Imagem real do satélite"
-                    className="w-full h-full object-contain"
-                  />
-                )}
-                {activeTab === 'classification' && (
-                  <img
-                    src={result.classification_image_url}
-                    alt="Mapa temático de classificação"
-                    className="w-full h-full object-contain"
-                  />
-                )}
-                {activeTab === 'overlay' && result.overlay_image_url && result.rgb_image_url && (
-                  <>
-                    <img
-                      src={result.rgb_image_url}
-                      alt="Imagem real"
-                      className="w-full h-full object-contain"
-                    />
-                    <img
-                      src={result.overlay_image_url}
-                      alt="Classificação sobreposta"
-                      className="absolute inset-0 w-full h-full object-contain"
-                      style={{ opacity: overlayAlpha }}
-                    />
-                    <div className="absolute bottom-4 left-4 right-4 bg-white/90 p-2 rounded-lg shadow-lg">
-                      <label className="flex items-center gap-2 text-sm">
-                        <span>Transparência:</span>
-                        <input
-                          type="range"
-                          min="0"
-                          max="1"
-                          step="0.1"
-                          value={overlayAlpha}
-                          onChange={(e) => setOverlayAlpha(parseFloat(e.target.value))}
-                          className="flex-1"
-                        />
-                        <span className="w-10 text-right">{Math.round(overlayAlpha * 100)}%</span>
-                      </label>
-                    </div>
-                  </>
-                )}
-              </div>
-            </Tabs>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Distribuição das Classes</CardTitle>
@@ -530,12 +484,19 @@ export function Results() {
                     <XAxis type="number" domain={[0, 'dataMax + 10']} />
                     <YAxis dataKey="class_name" type="category" width={120} />
                     <Tooltip
-                      formatter={(value: unknown) => [typeof value === 'number' ? value.toFixed(2) : '0.00', 'Proporção (%)']}
-                      labelFormatter={(label) => label}
+                      formatter={(value: unknown) => [
+                        typeof value === 'number'
+                          ? value.toFixed(2)
+                          : '0.00',
+                        'Proporção (%)',
+                      ]}
                     />
                     <Bar dataKey="percent" radius={[0, 4, 4, 0]}>
-                      {stats.map((_, index) => (
-                        <Cell key={`cell-${index}`} fill={barColors[index]} />
+                      {stats.map((item, index) => (
+                        <Cell
+                          key={`cell-${item.class_name}`}
+                          fill={barColors[index]}
+                        />
                       ))}
                     </Bar>
                   </BarChart>
@@ -553,28 +514,42 @@ export function Results() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left py-2 font-medium text-gray-500">Classe</th>
-                      <th className="text-right py-2 font-medium text-gray-500">Área (ha)</th>
-                      <th className="text-right py-2 font-medium text-gray-500">Talhões</th>
-                      <th className="text-right py-2 font-medium text-gray-500">%</th>
+                      <th className="py-2 text-left font-medium text-gray-500">
+                        Classe
+                      </th>
+                      <th className="py-2 text-right font-medium text-gray-500">
+                        Área (ha)
+                      </th>
+                      <th className="py-2 text-right font-medium text-gray-500">
+                        %
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {classAreas.map((stat) => (
-                      <tr key={stat.class_name} className="border-b border-gray-100">
-                        <td className="py-3 flex items-center gap-2">
-                          <div
-                            className="w-3 h-3 rounded"
-                            style={{ backgroundColor: CLASS_COLORS[stat.class_name] || '#888' }}
+                    {classAreas.map((item) => (
+                      <tr
+                        key={item.class_name}
+                        className="border-b border-gray-100"
+                      >
+                        <td className="flex items-center gap-2 py-3">
+                          <span
+                            className="h-3 w-3 rounded"
+                            style={{
+                              backgroundColor:
+                                CLASS_COLORS[item.class_name] ?? '#888',
+                            }}
                           />
-                          <span className="text-gray-900">{stat.class_name}</span>
+                          <span className="text-gray-900">
+                            {item.class_name}
+                          </span>
                         </td>
                         <td className="py-3 text-right text-gray-600">
-                          {stat.area_ha.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                          {item.area_ha.toLocaleString('pt-BR', {
+                            maximumFractionDigits: 2,
+                          })}
                         </td>
-                        <td className="py-3 text-right text-gray-600">{stat.parcels}</td>
                         <td className="py-3 text-right font-medium text-gray-900">
-                          {stat.percent.toFixed(2)}%
+                          {item.percent.toFixed(2)}%
                         </td>
                       </tr>
                     ))}
@@ -585,233 +560,60 @@ export function Results() {
           </Card>
         </div>
 
-        {result.topography && (
-          <Card className="mt-8">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mountain className="h-5 w-5 text-gray-700" />
-                Análise Topográfica
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-500">Elevação mín.</p>
-                  <p className="text-xl font-bold text-gray-900">
-                    {result.topography.elevation_min?.toFixed(1) ?? '—'} m
-                  </p>
-                </div>
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-500">Elevação média</p>
-                  <p className="text-xl font-bold text-gray-900">
-                    {result.topography.elevation_mean?.toFixed(1) ?? '—'} m
-                  </p>
-                </div>
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-500">Elevação máx.</p>
-                  <p className="text-xl font-bold text-gray-900">
-                    {result.topography.elevation_max?.toFixed(1) ?? '—'} m
-                  </p>
-                </div>
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-500">Desnível</p>
-                  <p className="text-xl font-bold text-gray-900">
-                    {result.topography.relief_m?.toFixed(1) ?? '—'} m
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-xs text-gray-500 mb-4">
-                Fonte do DEM: <strong>{result.topography.dem_source ?? 'NASADEM'}</strong>
-                {result.topography.dem_resolution_m
-                  ? ` · resolução ~${result.topography.dem_resolution_m} m`
-                  : ''}
-              </p>
-
-              {(reliefLayer || slopeLayer) && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                  <div>
-                    <p className="text-sm font-medium text-gray-700 mb-2">
-                      Mapa de Relevo
-                    </p>
-                    <img
-                      src={(reliefLayer ?? slopeLayer)!.image_url}
-                      alt="Mapa de relevo da área analisada"
-                      className="w-full max-h-[420px] object-contain rounded-lg border border-gray-200 bg-gray-50"
-                    />
-                  </div>
-                  <div className="flex flex-col justify-between gap-4">
-                    <div>
-                      <p className="text-sm text-gray-500 mb-2">
-                        {reliefLayer
-                          ? 'Hipsometria + sombreamento (hillshade)'
-                          : 'Classes de declividade'}
-                      </p>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
-                        {(reliefLayer ?? slopeLayer)!.legend.map((item) => (
-                          <span key={item.label} className="flex items-center gap-1">
-                            <span
-                              className="inline-block w-3 h-3 rounded"
-                              style={{ backgroundColor: item.color }}
-                            />
-                            {item.label}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <Button
-                        variant="outline"
-                        onClick={() =>
-                          handleDownloadPNG(
-                            (reliefLayer ?? slopeLayer)!.image_url,
-                            `relevo_${result.job_id}.png`,
-                          )
-                        }
-                        className="gap-2"
-                      >
-                        <Download className="h-4 w-4" />
-                        Baixar Mapa de Relevo
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    Declividade média: <strong>{result.topography.slope_mean?.toFixed(1) ?? '—'}°</strong>
-                    {' · '}máx.: <strong>{result.topography.slope_max?.toFixed(1) ?? '—'}°</strong>
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    Relevo dominante: <strong>{result.topography.dominant_class ?? '—'}</strong>
-                  </p>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-gray-200">
-                        <th className="text-left py-2 font-medium text-gray-500">Relevo</th>
-                        <th className="text-right py-2 font-medium text-gray-500">Área (ha)</th>
-                        <th className="text-right py-2 font-medium text-gray-500">%</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.topography.classes.map((item) => (
-                        <tr key={item.class_name} className="border-b border-gray-100">
-                          <td className="py-2 text-gray-900">{item.class_name}</td>
-                          <td className="py-2 text-right text-gray-600">
-                            {item.area_ha.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
-                          </td>
-                          <td className="py-2 text-right text-gray-600">{item.percent.toFixed(2)}%</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {result.crop_stats && result.crop_stats.length > 0 && (
-          <Card className="mt-8">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Sprout className="h-5 w-5 text-green-600" />
-                Tipo de Cultivo (estimado)
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="h-[280px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={result.crop_stats} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis type="number" domain={[0, 'dataMax + 10']} />
-                      <YAxis dataKey="class_name" type="category" width={110} />
-                      <Tooltip
-                        formatter={(value: unknown) => [typeof value === 'number' ? value.toFixed(2) : '0.00', 'Proporção (%)']}
-                      />
-                      <Bar dataKey="percent" radius={[0, 4, 4, 0]}>
-                        {result.crop_stats.map((item, index) => (
-                          <Cell key={`crop-${index}`} fill={CROP_COLORS[item.class_name] || '#888'} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-gray-200">
-                        <th className="text-left py-2 font-medium text-gray-500">Cultura</th>
-                        <th className="text-right py-2 font-medium text-gray-500">Área (ha)</th>
-                        <th className="text-right py-2 font-medium text-gray-500">%</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.crop_stats.map((item) => (
-                        <tr key={item.class_name} className="border-b border-gray-100">
-                          <td className="py-2 flex items-center gap-2">
-                            <span
-                              className="inline-block w-3 h-3 rounded"
-                              style={{ backgroundColor: CROP_COLORS[item.class_name] || '#888' }}
-                            />
-                            <span className="text-gray-900">{item.class_name}</span>
-                          </td>
-                          <td className="py-2 text-right text-gray-600">
-                            {item.area_ha.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
-                          </td>
-                          <td className="py-2 text-right text-gray-600">{item.percent.toFixed(2)}%</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <p className="mt-4 text-xs text-gray-500">
-                Estimativa baseada na série temporal NDVI/EVI e em rótulos
-                MapBiomas (Brasil). Milho é aproximado pela classe de outras
-                lavouras temporárias; use como apoio à decisão.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card className="mt-8">
+        <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Análise de Áreas Ociosas</CardTitle>
+            <CardTitle>Áreas Ociosas</CardTitle>
+            <p className="text-sm text-muted">
+              Classes com potencial para arrendamento ou recuperação.
+            </p>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3 text-gray-700">
-              <p><strong>Áreas identificadas como potenciais para arrendamento:</strong></p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li><strong>Solo Exposto:</strong> Áreas sem cobertura vegetal, podem indicar terras disponíveis</li>
-                <li><strong>Pastagem degradada:</strong> Áreas com NDVI baixo dentro de pastagens</li>
-              </ul>
-              <div className="grid grid-cols-2 gap-4 mt-4">
-                {stats
-                  .filter((s) => ['Solo Exposto', 'Pastagem'].includes(s.class_name))
-                  .map((stat) => (
-                    <div key={stat.class_name} className="p-4 bg-gray-50 rounded-lg">
-                      <p className="font-medium">{stat.class_name}</p>
-                      <p className="text-2xl font-bold text-primary">{stat.percent.toFixed(1)}%</p>
-                      <p className="text-sm text-gray-500">{stat.pixels.toLocaleString()} pixels</p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {OCIOUS_CLASSES.map(({ label, names }) => {
+                const item = stats.find((entry) =>
+                  names.includes(entry.class_name)
+                )
+                return (
+                  <div
+                    key={label}
+                    className="rounded-lg border border-line bg-secondary/60 p-5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded"
+                        style={{
+                          backgroundColor: CLASS_COLORS[label] ?? '#888',
+                        }}
+                      />
+                      <p className="font-medium text-ink">{label}</p>
                     </div>
-                  ))}
-              </div>
+                    <p className="mt-3 text-3xl font-extrabold text-primary">
+                      {item ? item.percent.toFixed(1) : '0.0'}%
+                    </p>
+                    <p className="text-sm text-muted">
+                      {item
+                        ? `${item.pixels.toLocaleString('pt-BR')} pixels`
+                        : '0 pixels'}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
+            <p className="mt-4 text-xs text-muted">
+              Percentuais calculados sobre a área total analisada.
+            </p>
           </CardContent>
         </Card>
 
-        <Card className="mt-8">
+        <Card>
           <CardHeader>
             <CardTitle>Exportar Resultados</CardTitle>
+            <p className="text-sm text-muted">
+              Baixe o relatório completo ou os arquivos individuais.
+            </p>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-wrap gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Button
                 onClick={handleDownloadReport}
                 disabled={isReportLoading}
@@ -822,9 +624,7 @@ export function Results() {
                 ) : (
                   <FileText className="h-4 w-4" />
                 )}
-                {isReportLoading
-                  ? 'Gerando PDF...'
-                  : 'Baixar Relatório (PDF)'}
+                {isReportLoading ? 'Gerando PDF...' : 'Relatório (PDF)'}
               </Button>
               <Button
                 variant="outline"
@@ -832,36 +632,21 @@ export function Results() {
                 className="gap-2"
               >
                 <Download className="h-4 w-4" />
-                Baixar Dados (CSV)
+                Dados (CSV)
               </Button>
               <Button
                 variant="outline"
-                onClick={() => handleDownloadPNG(result.classification_image_url, `mapa_classificacao_${result.job_id}.png`)}
+                onClick={() =>
+                  handleDownloadPNG(
+                    result.classification_image_url,
+                    `mapa_classificacao_${result.job_id}.png`
+                  )
+                }
                 className="gap-2"
               >
                 <Download className="h-4 w-4" />
-                Baixar Mapa (PNG)
+                Mapa (PNG)
               </Button>
-              {result.rgb_image_url && (
-                <Button
-                  variant="outline"
-                  onClick={() => handleDownloadPNG(result.rgb_image_url!, `imagem_real_${result.job_id}.png`)}
-                  className="gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Baixar Imagem Real (PNG)
-                </Button>
-              )}
-              {result.overlay_image_url && (
-                <Button
-                  variant="outline"
-                  onClick={() => handleDownloadPNG(result.overlay_image_url!, `sobreposta_${result.job_id}.png`)}
-                  className="gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Baixar Sobreposta (PNG)
-                </Button>
-              )}
             </div>
             {reportError && (
               <p className="mt-3 text-sm text-red-600">{reportError}</p>
