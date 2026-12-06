@@ -41,6 +41,22 @@ export interface CoverageResponse {
   label_source: string
 }
 
+export interface ImageAvailabilityRequest {
+  polygon: PolygonGeometry
+  satellite: 'sentinel2' | 'landsat8'
+  start_date: string
+  end_date: string
+  max_cloud?: number
+}
+
+export interface ImageAvailabilityResponse {
+  num_images: number
+  satellite: 'sentinel2' | 'landsat8'
+  start_date: string
+  end_date: string
+  max_cloud: number
+}
+
 export interface ClassStats {
   class_name: string
   pixels: number

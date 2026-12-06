@@ -14,6 +14,8 @@ import type {
   DeleteAccountRequest,
   GeocodeResponse,
   GeocodeResult,
+  ImageAvailabilityRequest,
+  ImageAvailabilityResponse,
   LoginRequest,
   ModelsStatusResponse,
   HealthResponse,
@@ -88,6 +90,16 @@ export const classifyApi = {
 
   getCoverage: async (request: CoverageRequest): Promise<CoverageResponse> => {
     const response = await api.post<CoverageResponse>('/classify/coverage', request)
+    return response.data
+  },
+
+  getImageAvailability: async (
+    request: ImageAvailabilityRequest
+  ): Promise<ImageAvailabilityResponse> => {
+    const response = await api.post<ImageAvailabilityResponse>(
+      '/classify/images',
+      request
+    )
     return response.data
   },
 }

@@ -3,9 +3,9 @@ import {
   ArrowRight,
   FileText,
   Map as MapIcon,
-  Mountain,
   PieChart,
   Ruler,
+  Save,
   Sprout,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -58,7 +58,7 @@ const STEPS = [
   {
     title: 'Leia o resultado',
     description:
-      'Receba o mapa de cobertura, as áreas por classe, as medidas reais, a topografia e o relatório em PDF.',
+      'Receba o mapa de cobertura, as áreas por classe, as medidas reais e o relatório em PDF.',
   },
 ]
 
@@ -82,16 +82,16 @@ const RECEIVES = [
       'Área em hectares e perímetro em metros, calculados a partir do polígono e da resolução do satélite.',
   },
   {
-    icon: Mountain,
-    title: 'Topografia e declividade',
+    icon: Sprout,
+    title: 'Análise de áreas ociosas',
     description:
-      'Elevação, relevo e classes de declividade para apoiar decisões de manejo e conservação.',
+      'Identifique solo exposto e pastagem com potencial para arrendamento, recuperação ou novo uso produtivo.',
   },
   {
-    icon: Sprout,
-    title: 'Tipo de cultivo no Brasil',
+    icon: Save,
+    title: 'Salvar áreas e resultados',
     description:
-      ' Para áreas brasileiras, o sistema também estima cana, citros, pastagem, soja e milho.',
+      'Salve polígonos para reclassificar depois e mantenha os resultados vinculados a cada área.',
   },
   {
     icon: FileText,
@@ -331,15 +331,15 @@ export function Home() {
                 <div className="rounded-xl border border-line p-4">
                   <p className="font-semibold text-ink">Brasil</p>
                   <p className="mt-1 text-sm leading-6 text-muted">
-                    Rótulos MapBiomas, seis classes e estimativa de cultivo. A
-                    U-Net é usada apenas com Sentinel-2.
+                    Rótulos MapBiomas e seis classes de cobertura. A U-Net é
+                    usada apenas com Sentinel-2.
                   </p>
                 </div>
                 <div className="rounded-xl border border-line p-4">
                   <p className="font-semibold text-ink">Fora do Brasil</p>
                   <p className="mt-1 text-sm leading-6 text-muted">
                     Rótulos ESA WorldCover e modelos Random Forest/SVM globais.
-                    Cultivo e U-Net não estão disponíveis.
+                    A U-Net não está disponível.
                   </p>
                 </div>
               </div>

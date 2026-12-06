@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Brain,
+  CalendarDays,
   Download,
   FileText,
   History,
@@ -19,6 +20,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ResultMap } from '@/components/map/ResultMap'
 import { useAnalysis, useRetryAnalysis } from '@/hooks/useApi'
 import { analysesApi } from '@/services/api'
+import { formatPeriodDate } from '@/lib/dates'
 import { jobStageLabel } from '@/lib/jobs'
 import {
   BarChart,
@@ -381,6 +383,27 @@ export function Results() {
             value={result.coverage === 'global' ? 'Global' : 'Brasil'}
             sub={result.label_source ?? undefined}
             accent="bg-sky-100 text-sky-600"
+          />
+        </div>
+
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <SummaryCard
+            icon={CalendarDays}
+            label="Período analisado"
+            value={`${formatPeriodDate(result.start_date)} a ${formatPeriodDate(
+              result.end_date
+            )}`}
+            sub="Datas exatas usadas no mosaico"
+            accent="bg-indigo-100 text-indigo-600"
+          />
+          <SummaryCard
+            icon={ImageIcon}
+            label="Imagens no período"
+            value={`${(result.num_images ?? 0).toLocaleString('pt-BR')} ${
+              result.num_images === 1 ? 'imagem' : 'imagens'
+            }`}
+            sub="Cenas válidas após o filtro de nuvens"
+            accent="bg-amber-100 text-amber-600"
           />
         </div>
 

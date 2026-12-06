@@ -63,7 +63,7 @@ export function Analyses() {
             Resultados
           </h1>
           <p className="mt-2 text-muted">
-            Todas as classificações feitas na sua conta, mais recentes primeiro.
+            Todas as classificações feitas na sua conta.
           </p>
           {actionError && (
             <p className="mt-3 text-sm text-red-600">{actionError}</p>

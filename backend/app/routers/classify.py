@@ -17,6 +17,8 @@ from backend.app.schemas.classify import (
     ClassifyResponse,
     CoverageRequest,
     CoverageResponse,
+    ImageAvailabilityRequest,
+    ImageAvailabilityResponse,
     ModelsStatusResponse,
 )
 from backend.app.services.classification_service import new_job_id
@@ -30,6 +32,7 @@ from backend.app.services.job_queue import (
     get_job_queue,
 )
 from backend.app.services.limits import area_limit_message
+from src.gee.collector import polygon_to_ee_geometry, search_images
 from src.gee.coverage import get_coverage, get_label_source
 
 router = APIRouter(prefix="/api/classify", tags=["classification"])
@@ -128,4 +131,48 @@ async def coverage_endpoint(
     coverage = get_coverage(polygon_coords)
     return CoverageResponse(
         coverage=coverage, label_source=get_label_source(coverage)
+    )
+
+
+@router.post("/images", response_model=ImageAvailabilityResponse)
+def images_endpoint(
+    request: ImageAvailabilityRequest,
+    _: Annotated[None, Depends(get_gee)],
+    __: Annotated[User, Depends(get_current_user)],
+) -> ImageAvailabilityResponse:
+    """Conta as imagens válidas do período sem baixar o mosaico.
+
+    Usa exatamente o mesmo filtro da classificação para que a contagem mostrada
+    na tela seja a quantidade de cenas efetivamente usadas no mosaico.
+    """
+    try:
+        validated = validate_polygon(request.polygon.model_dump())
+    except GeometryValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    geometry = polygon_to_ee_geometry(validated.geojson["coordinates"][0])
+    try:
+        collection = search_images(
+            geometry,
+            str(request.start_date),
+            str(request.end_date),
+            request.satellite,
+            request.max_cloud,
+        )
+        num_images = int(collection.size().getInfo())
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Falha ao consultar as imagens do período: {exc}",
+        ) from exc
+
+    return ImageAvailabilityResponse(
+        num_images=num_images,
+        satellite=request.satellite,
+        start_date=str(request.start_date),
+        end_date=str(request.end_date),
+        max_cloud=request.max_cloud,
     )

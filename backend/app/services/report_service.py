@@ -225,6 +225,9 @@ def _metadata_table(analysis: Analysis, result: dict[str, Any]) -> Table:
         if models
         else "—"
     )
+    num_images = result.get("num_images")
+    if num_images is None:
+        num_images = analysis.num_images
 
     rows = [
         ["Satélite", _esc(satellite)],
@@ -238,6 +241,7 @@ def _metadata_table(analysis: Analysis, result: dict[str, Any]) -> Table:
                 f" a {_fmt_date(result.get('end_date') or analysis.end_date)}"
             ),
         ],
+        ["Imagens no período", _esc(num_images)],
         ["Modelos", _esc(models_text)],
     ]
 

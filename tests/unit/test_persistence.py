@@ -18,6 +18,7 @@ from backend.app.db.repositories import create_analysis
 from backend.app.db.session import get_db
 from backend.app.dependencies.models import get_gee
 from backend.app.main import create_app
+from backend.app.routers import classify as classify_router
 from backend.app.services.job_queue import (
     JobQueue,
     get_job_queue,
@@ -504,6 +505,78 @@ def test_classify_rejects_future_end_date(client, db, queue):
 
     assert response.status_code == 422
     assert queue.jobs == []
+
+
+def test_image_availability_counts_period_images(client, monkeypatch):
+    _register(client)
+    calls = {}
+
+    class FakeCollection:
+        def size(self):
+            return SimpleNamespace(getInfo=lambda: 7)
+
+    monkeypatch.setattr(
+        classify_router,
+        "polygon_to_ee_geometry",
+        lambda coordinates: object(),
+    )
+
+    def fake_search(geometry, start_date, end_date, satellite, max_cloud):
+        calls.update(
+            start_date=start_date,
+            end_date=end_date,
+            satellite=satellite,
+            max_cloud=max_cloud,
+        )
+        return FakeCollection()
+
+    monkeypatch.setattr(classify_router, "search_images", fake_search)
+
+    response = client.post(
+        "/api/classify/images",
+        json={
+            "polygon": POLYGON,
+            "satellite": "sentinel2",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "max_cloud": 80,
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["num_images"] == 7
+    assert body["start_date"] == "2025-01-01"
+    assert calls == {
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "satellite": "sentinel2",
+        "max_cloud": 80,
+    }
+
+
+def test_image_availability_rejects_inverted_dates(client, monkeypatch):
+    _register(client)
+    called = False
+
+    def fake_search(*args, **kwargs):
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(classify_router, "search_images", fake_search)
+
+    response = client.post(
+        "/api/classify/images",
+        json={
+            "polygon": POLYGON,
+            "satellite": "sentinel2",
+            "start_date": "2025-12-31",
+            "end_date": "2025-01-01",
+        },
+    )
+
+    assert response.status_code == 422
+    assert called is False
 
 
 def test_classify_rejects_oversized_area(client, db, queue):

@@ -18,6 +18,16 @@ class PolygonGeometry(BaseModel):
     coordinates: list[list[list[float]]]  # [[[lon, lat], ...]]
 
 
+def _validate_period(start_date: date, end_date: date) -> None:
+    """Regras de período compartilhadas entre classificação e consulta."""
+    if start_date > end_date:
+        raise ValueError(
+            "A data inicial não pode ser posterior à data final."
+        )
+    if end_date > datetime.now(UTC).date():
+        raise ValueError("A data final não pode estar no futuro.")
+
+
 class ClassifyRequest(BaseModel):
     """Request to classify an area."""
 
@@ -57,12 +67,7 @@ class ClassifyRequest(BaseModel):
 
     @model_validator(mode="after")
     def _validate_dates(self) -> "ClassifyRequest":
-        if self.start_date > self.end_date:
-            raise ValueError(
-                "A data inicial não pode ser posterior à data final."
-            )
-        if self.end_date > datetime.now(UTC).date():
-            raise ValueError("A data final não pode estar no futuro.")
+        _validate_period(self.start_date, self.end_date)
         return self
 
     @model_validator(mode="after")
@@ -73,6 +78,31 @@ class ClassifyRequest(BaseModel):
                 "Este classificador está disponível apenas para Sentinel-2."
             )
         return self
+
+
+class ImageAvailabilityRequest(BaseModel):
+    """Consulta a quantidade de imagens disponíveis para um período."""
+
+    polygon: PolygonGeometry
+    satellite: Literal["sentinel2", "landsat8"]
+    start_date: date
+    end_date: date
+    max_cloud: int = Field(default=80, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def _validate_dates(self) -> "ImageAvailabilityRequest":
+        _validate_period(self.start_date, self.end_date)
+        return self
+
+
+class ImageAvailabilityResponse(BaseModel):
+    """Quantidade de cenas válidas no período consultado."""
+
+    num_images: int
+    satellite: str
+    start_date: str
+    end_date: str
+    max_cloud: int
 
 
 class ClassStats(BaseModel):

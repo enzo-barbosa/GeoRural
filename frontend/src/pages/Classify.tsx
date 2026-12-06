@@ -8,6 +8,8 @@ import {
   AlertTriangle,
   Satellite,
   Globe2,
+  CalendarDays,
+  Image as ImageIcon,
   Save,
   Trash2,
 } from 'lucide-react'
@@ -29,7 +31,19 @@ import {
 } from '@/hooks/useApi'
 import { classifyApi } from '@/services/api'
 import { apiErrorMessage } from '@/lib/errors'
-import type { ClassifierName, ClassifyRequest } from '@/types/api'
+import {
+  DATE_PRESETS,
+  calendarYearOptions,
+  formatPeriodDate,
+  resolvePresetDates,
+  toISODate,
+  type DatePreset,
+} from '@/lib/dates'
+import type {
+  ClassifierName,
+  ClassifyRequest,
+  ImageAvailabilityResponse,
+} from '@/types/api'
 
 const CLASSIFIER_OPTIONS = [
   { value: 'ensemble', label: 'Ensemble (RF + SVM + U-Net)' },
@@ -51,8 +65,24 @@ export function Classify() {
   const [satellite, setSatellite] = useState<'sentinel2' | 'landsat8'>('sentinel2')
   const [classifier, setClassifier] = useState<ClassifierName>('ensemble')
   const [coverage, setCoverage] = useState<'brazil' | 'global' | null>(null)
-  const [startDate, setStartDate] = useState('2023-01-01')
-  const [endDate, setEndDate] = useState('2023-12-31')
+  const [datePreset, setDatePreset] = useState<DatePreset>('last_12_months')
+  const [calendarYear, setCalendarYear] = useState(
+    () => new Date().getFullYear()
+  )
+  const [dateRange, setDateRange] = useState(
+    () =>
+      resolvePresetDates('last_12_months') ?? {
+        startDate: '',
+        endDate: '',
+      }
+  )
+  const { startDate, endDate } = dateRange
+  const [availability, setAvailability] =
+    useState<ImageAvailabilityResponse | null>(null)
+  const [availabilityLoading, setAvailabilityLoading] = useState(false)
+  const [availabilityError, setAvailabilityError] = useState<string | null>(
+    null
+  )
   const [error, setError] = useState<string | null>(null)
 
   const [activeAreaId, setActiveAreaId] = useState<number | null>(null)
@@ -68,6 +98,87 @@ export function Classify() {
   const { data: requestedArea } = useArea(requestedAreaId)
   const classifyMutation = useClassify()
   const createArea = useCreateArea()
+
+  const yearOptions = calendarYearOptions()
+
+  const handlePresetChange = (value: string) => {
+    const preset = value as DatePreset
+    setDatePreset(preset)
+    const range = resolvePresetDates(preset, { year: calendarYear })
+    if (range) setDateRange(range)
+  }
+
+  const handleCalendarYearChange = (value: string) => {
+    const year = Number(value)
+    if (!Number.isFinite(year)) return
+    setCalendarYear(year)
+    if (datePreset === 'calendar_year') {
+      const range = resolvePresetDates('calendar_year', { year })
+      if (range) setDateRange(range)
+    }
+  }
+
+  const updateStartDate = (value: string) =>
+    setDateRange((current) => ({ ...current, startDate: value }))
+
+  const updateEndDate = (value: string) =>
+    setDateRange((current) => ({ ...current, endDate: value }))
+
+  useEffect(() => {
+    if (!polygon) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setAvailability(null)
+      // oxlint-disable-next-line react/set-state-in-effect
+      setAvailabilityError(null)
+      // oxlint-disable-next-line react/set-state-in-effect
+      setAvailabilityLoading(false)
+      return
+    }
+    if (!startDate || !endDate || startDate > endDate) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setAvailability(null)
+      // oxlint-disable-next-line react/set-state-in-effect
+      setAvailabilityError(null)
+      // oxlint-disable-next-line react/set-state-in-effect
+      setAvailabilityLoading(false)
+      return
+    }
+
+    let cancelled = false
+    // oxlint-disable-next-line react/set-state-in-effect
+    setAvailabilityLoading(true)
+    // oxlint-disable-next-line react/set-state-in-effect
+    setAvailabilityError(null)
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await classifyApi.getImageAvailability({
+          polygon: { type: 'Polygon', coordinates: polygon },
+          satellite,
+          start_date: startDate,
+          end_date: endDate,
+          max_cloud: 80,
+        })
+        if (!cancelled) setAvailability(result)
+      } catch (err) {
+        if (!cancelled) {
+          setAvailability(null)
+          setAvailabilityError(
+            apiErrorMessage(
+              err,
+              'Não foi possível consultar as imagens do período.'
+            )
+          )
+        }
+      } finally {
+        if (!cancelled) setAvailabilityLoading(false)
+      }
+    }, 700)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [polygon, satellite, startDate, endDate])
 
   useEffect(() => {
     if (!requestedArea) return
@@ -204,6 +315,21 @@ export function Classify() {
       return
     }
 
+    if (!startDate || !endDate) {
+      setError('Informe a data inicial e a data final.')
+      return
+    }
+
+    if (startDate > endDate) {
+      setError('A data inicial não pode ser posterior à data final.')
+      return
+    }
+
+    if (endDate > toISODate(new Date())) {
+      setError('A data final não pode estar no futuro.')
+      return
+    }
+
     const request: ClassifyRequest = {
       polygon: { type: 'Polygon', coordinates: polygon },
       satellite,
@@ -249,7 +375,7 @@ export function Classify() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MapPin className="h-5 w-5" />
-                  1. Defina a Área de Interesse
+                  Defina a Área de Interesse
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -385,7 +511,7 @@ export function Classify() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Satellite className="h-5 w-5" />
-                  2. Configurações
+                  Configurações
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -448,33 +574,134 @@ export function Classify() {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="start_date">Data Inicial</Label>
-                      <input
-                        id="start_date"
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                        className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="end_date">Data Final</Label>
-                      <input
-                        id="end_date"
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                      />
-                    </div>
+                  <div>
+                    <Label htmlFor="date_preset">Período</Label>
+                    <Select
+                      value={datePreset}
+                      onValueChange={handlePresetChange}
+                      options={DATE_PRESETS as SelectOption[]}
+                      className="mt-2"
+                    />
+
+                    {datePreset === 'calendar_year' && (
+                      <div className="mt-3">
+                        <Label htmlFor="calendar_year">Ano</Label>
+                        <Select
+                          value={String(calendarYear)}
+                          onValueChange={handleCalendarYearChange}
+                          options={yearOptions.map((year) => ({
+                            value: String(year),
+                            label: String(year),
+                          }))}
+                          className="mt-2"
+                        />
+                      </div>
+                    )}
                   </div>
+
+                  {datePreset === 'custom' ? (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="start_date">Data Inicial</Label>
+                        <input
+                          id="start_date"
+                          type="date"
+                          value={startDate}
+                          onChange={(e) => updateStartDate(e.target.value)}
+                          className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="end_date">Data Final</Label>
+                        <input
+                          id="end_date"
+                          type="date"
+                          value={endDate}
+                          onChange={(e) => updateEndDate(e.target.value)}
+                          className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 rounded-lg bg-secondary/60 p-3 text-sm text-ink">
+                      <CalendarDays className="h-4 w-4 flex-shrink-0 text-primary" />
+                      <span>
+                        <strong>{formatPeriodDate(startDate)}</strong> a{' '}
+                        <strong>{formatPeriodDate(endDate)}</strong>
+                      </span>
+                    </div>
+                  )}
+
+                  {startDate > endDate && (
+                    <p className="text-xs text-red-600">
+                      A data inicial não pode ser posterior à data final.
+                    </p>
+                  )}
 
                   <p className="text-xs text-muted">
                     As datas definem o período do mosaico mediano. Não é uma
                     imagem de um único dia.
                   </p>
+
+                  {polygon &&
+                    (availabilityLoading ||
+                      availabilityError ||
+                      availability) && (
+                      <div
+                        className={`flex items-start gap-2 rounded-lg p-3 text-sm ${
+                          availabilityError
+                            ? 'bg-red-50 text-red-700'
+                            : availability && availability.num_images === 0
+                              ? 'bg-red-50 text-red-700'
+                              : availability && availability.num_images < 5
+                                ? 'bg-yellow-50 text-yellow-800'
+                                : 'bg-blue-50 text-blue-700'
+                        }`}
+                      >
+                        {availabilityLoading ? (
+                          <>
+                            <Loader2 className="mt-0.5 h-4 w-4 flex-shrink-0 animate-spin" />
+                            <span>Consultando imagens do período...</span>
+                          </>
+                        ) : availabilityError ? (
+                          <>
+                            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                            <span>{availabilityError}</span>
+                          </>
+                        ) : availability &&
+                          availability.num_images === 0 ? (
+                          <>
+                            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                            <span>
+                              Nenhuma imagem encontrada com os filtros atuais.
+                              Ajuste o período ou o satélite.
+                            </span>
+                          </>
+                        ) : availability && availability.num_images < 5 ? (
+                          <>
+                            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                            <span>
+                              {availability.num_images === 1
+                                ? 'Apenas 1 imagem encontrada.'
+                                : `Poucas imagens (${availability.num_images}).`}{' '}
+                              O mosaico pode ficar ruidoso; considere ampliar o
+                              período.
+                            </span>
+                          </>
+                        ) : availability ? (
+                          <>
+                            <ImageIcon className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                            <span>
+                              {availability.num_images}{' '}
+                              {availability.num_images === 1
+                                ? 'imagem encontrada'
+                                : 'imagens encontradas'}{' '}
+                              no período.
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+                    )}
 
                   <div className="border-t pt-6">
                     <Label htmlFor="analysis_name">Nome da análise (opcional)</Label>
