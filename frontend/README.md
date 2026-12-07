@@ -1,32 +1,52 @@
-# React + TypeScript + Vite
+# Frontend — GeoRural
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interface web em React 19, TypeScript, Vite, Tailwind CSS v4, Leaflet e
+React Query.
 
-Currently, two official plugins are available:
+A visão geral do projeto, requisitos e instalação completa estão no
+[`README.md`](../README.md). A documentação funcional fica em
+[`docs/`](../docs/README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Desenvolvimento
 
-## React Compiler
+Com o backend rodando em `http://localhost:8000`:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Acesse `http://localhost:5173`. O Vite faz proxy de `/api`, `/outputs` e
+`/health` para o backend; é isso que mantém o cookie de sessão funcionando no
+desenvolvimento.
+
+Dentro do Docker, o proxy usa `VITE_PROXY_TARGET=http://backend:8000`.
+
+## Scripts
+
+```bash
+npm run dev      # servidor de desenvolvimento
+npm run lint     # oxlint
+npm run build    # tsc + build para ../backend/frontend/dist
+npm run preview  # pré-visualização do build
+```
+
+## Estrutura
+
+```text
+src/
+  components/    # UI, layout e mapa
+  contexts/      # autenticação
+  hooks/         # React Query e API
+  lib/           # datas, erros, formatação e utilidades
+  pages/         # Home, Classify, Results, Areas, Analyses, Profile, Login...
+  services/      # cliente HTTP
+  types/         # tipos da API
+```
+
+## Documentos relacionados
+
+- [`../docs/API.md`](../docs/API.md) — endpoints e contratos.
+- [`../docs/AUTH.md`](../docs/AUTH.md) — sessão e cookie.
+- [`../docs/WORKFLOW.md`](../docs/WORKFLOW.md) — fluxo de contribuição.
