@@ -122,8 +122,12 @@ docker compose -f compose.prod.yml up --build
 > já tem em `models/`. Detalhes de versões e publicação em
 > [`docs/MODELS.md`](docs/MODELS.md).
 
-Documentação da API, autenticação e banco:
+Documentação de desenvolvimento e referência:
 
+- [`docs/README.md`](docs/README.md) — índice geral da documentação
+- [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — doc-first, WIP = 1 e definition of done
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — backlog vivo e próximos passos
+- [`AGENTS.md`](AGENTS.md) — regras para agentes de IA
 - [`docs/API.md`](docs/API.md) — endpoints de áreas, análises e classificação
 - [`docs/AUTH.md`](docs/AUTH.md) — sessão, cookie e configuração do JWT
 - [`docs/DATABASE.md`](docs/DATABASE.md) — schema e migrações
@@ -271,9 +275,13 @@ georural/
 
 ## Contribuindo
 
-Leia o [`CONTRIBUTING.md`](CONTRIBUTING.md). O fluxo é **um PR por vez**: abra o
-PR, espere todos os checks verdes, o dono revisa e faz o squash merge, e só
-depois o próximo PR é iniciado. PRs empilhados não são usados.
+Leia o [`CONTRIBUTING.md`](CONTRIBUTING.md) e o
+[`docs/WORKFLOW.md`](docs/WORKFLOW.md). O fluxo é **doc-first** e **WIP = 1**:
+atualize a documentação antes do código, abra um PR por vez, espere todos os
+checks verdes, o dono revisa e faz o squash merge, e só depois o próximo PR é
+iniciado. Ideias novas vão para o [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+Agentes de IA devem seguir o [`AGENTS.md`](AGENTS.md).
 
 ## Autores
 

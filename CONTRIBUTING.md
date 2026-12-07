@@ -69,23 +69,30 @@ Exemplos de commits ruins:
 - `feat: várias coisas` (não é atômico)
 - `fix: bug` (não descreve o problema)
 
+## Documentação primeiro
+
+Antes de implementar, registre o que vai mudar:
+
+- contrato de API, schema, fila ou autenticação no documento da área
+  (`docs/API.md`, `docs/DATABASE.md`, `docs/JOBS.md`, `docs/AUTH.md`);
+- critério de aceite no PR: o que deve funcionar e como validar;
+- decisões estruturais em `docs/decisions/` (formato ADR).
+
+O primeiro commit do PR deve ser `docs:` quando houver contrato novo. Em
+correções pequenas, o mínimo é atualizar o documento afetado antes do merge.
+
+O fluxo completo está em [`docs/WORKFLOW.md`](docs/WORKFLOW.md).
+
 ## Pull Request
 
-### Um PR por vez
+### WIP = 1 (um PR por vez)
 
 O fluxo do projeto é sequencial. **Não abra o próximo PR antes do anterior ser
 mergeado.**
 
-1. Abra **um PR pequeno** por tarefa.
-2. Aguarde **todos os checks do CI ficarem verdes** (Ubuntu, Windows, frontend,
-   título e CodeQL quando aplicável).
-3. Avise o dono do repositório para revisar e mergear.
-4. Só depois do merge faça `git switch main && git pull` e comece a próxima
-   tarefa.
-
-Regras:
-
-- Ninguém mergeia o próprio PR (o dono usa o bypass de admin quando necessário).
+- Uma branch e um PR por tarefa.
+- Se surgir uma ideia nova, registre em [`docs/ROADMAP.md`](docs/ROADMAP.md);
+  não amplie o PR atual.
 - Não empilhe PRs. Se uma tarefa depende de outra, espere o merge e rebaseie a
   branch sobre a `main`.
 - Se o CI ficou vermelho, corrija no mesmo PR; não abra outro.
@@ -99,12 +106,14 @@ Regras:
 2. Abra o PR usando o template. O **título do PR deve seguir Conventional
    Commits**, porque o merge é feito por squash e o título vira a mensagem do
    commit na `main`.
-3. Descreva o que mudou, como testar e anexe screenshots quando houver mudança
-   de interface.
+3. Descreva o que mudou, como testar, quais documentos foram atualizados e
+   anexe screenshots quando houver mudança de interface.
 4. Mantenha o PR pequeno. Quando possível, até ~400 linhas alteradas.
 5. O CI precisa passar por completo (Ubuntu e Windows).
 6. O merge só acontece após aprovação do code owner. O merge é **squash** e a
    branch é apagada automaticamente.
+7. Depois do merge, atualize [`docs/ROADMAP.md`](docs/ROADMAP.md) e comece a
+   próxima tarefa.
 
 Antes de abrir o PR:
 
@@ -132,6 +141,12 @@ de commitar.
 - Use PowerShell para os comandos equivalentes (`Copy-Item`, `Activate.ps1`).
 - Caminhos de credenciais do Earth Engine ficam em
   `%USERPROFILE%\.config\earthengine`.
+
+## Agentes de IA
+
+Agentes que trabalham neste repositório devem ler [`AGENTS.md`](AGENTS.md)
+antes de editar. As regras principais são WIP = 1, documentação antes do código,
+commits atômicos e nunca mergear o próprio PR.
 
 ## Dúvidas
 
