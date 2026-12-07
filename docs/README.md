@@ -3,10 +3,12 @@
 Índice da documentação. O [`README.md`](../README.md) é a porta de entrada do
 projeto; aqui ficam os detalhes.
 
-## Fluxo de trabalho
+## Comece por aqui
 
-- [`WORKFLOW.md`](WORKFLOW.md) — doc-first, WIP = 1, definition of done.
+- [`../README.md`](../README.md) — instalação, quick start e visão geral.
+- [`WORKFLOW.md`](WORKFLOW.md) — doc-first, WIP = 1 e definition of done.
 - [`ROADMAP.md`](ROADMAP.md) — backlog vivo e próximos passos.
+- [`CONTEXT.md`](CONTEXT.md) — estado atual detalhado do projeto.
 - [`../AGENTS.md`](../AGENTS.md) — regras para agentes de IA.
 - [`decisions/`](decisions/README.md) — decisões de arquitetura (ADRs).
 
@@ -22,12 +24,16 @@ projeto; aqui ficam os detalhes.
 
 ## Operação
 
-- [`GITHUB_SETUP.md`](GITHUB_SETUP.md) — configuração do repositório, CI e
-  segurança.
+- [`operations/GITHUB_SETUP.md`](operations/GITHUB_SETUP.md) — configuração do
+  repositório, CI, rulesets e segurança.
 
-## Contexto e material acadêmico
+## Acadêmico
 
-- [`../CONTEXTO.md`](../CONTEXTO.md) — estado atual detalhado do projeto.
-- [`../00-proposta-tcc.md`](../00-proposta-tcc.md) — proposta do TCC.
-- [`../01-plano-desenvolvimento.md`](../01-plano-desenvolvimento.md) — plano
-  histórico de desenvolvimento.
+- [`academic/PROPOSTA-TCC.md`](academic/PROPOSTA-TCC.md) — proposta do TCC.
+- [`CONTEXT.md`](CONTEXT.md) — estado técnico e resultados atuais.
+
+## Histórico
+
+- [`archive/PLANO-DESENVOLVIMENTO.md`](archive/PLANO-DESENVOLVIMENTO.md) —
+  plano de desenvolvimento original, mantido para referência.
+- [`../CHANGELOG.md`](../CHANGELOG.md) — histórico de releases.

@@ -8,22 +8,16 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D1 — fluxo de trabalho e WIP = 1**
-  - `AGENTS.md`
-  - `docs/WORKFLOW.md`
-  - este roadmap
-  - atualização de `CONTRIBUTING.md` e do template de PR
-
-## Próximo
-
 - **PR D2 — reorganização da documentação**
   - mover `CONTEXTO.md` para `docs/CONTEXT.md`;
   - mover `00-proposta-tcc.md` para `docs/academic/`;
   - mover `01-plano-desenvolvimento.md` para `docs/archive/`;
   - mover `docs/GITHUB_SETUP.md` para `docs/operations/`;
-  - criar `docs/README.md` como índice;
-  - atualizar todos os links internos;
+  - atualizar o índice e todos os links internos;
   - substituir o boilerplate de `frontend/README.md`.
+
+## Próximo
+
 - **PR D3 — README como porta de entrada**
   - quick start curto;
   - arquitetura em poucas linhas;
@@ -68,6 +62,7 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Concluído recentemente
 
+- Fluxo doc-first, WIP = 1, `AGENTS.md` e template de PR.
 - Persistência de análises, áreas e histórico por usuário.
 - Autenticação, rotas protegidas e isolamento de outputs.
 - Classificação assíncrona com progresso e reprocessamento.

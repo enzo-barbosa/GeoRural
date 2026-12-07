@@ -5,6 +5,9 @@
 >
 > Este documento contém **todos os passos** necessários para o desenvolvimento da aplicação,
 > organizados em fases cronológicas. Cada passo possui uma checkbox para acompanhamento do progresso.
+>
+> **Arquivo histórico.** O plano ativo e o backlog atual ficam em
+> [`../ROADMAP.md`](../ROADMAP.md).
 
 ---
 
@@ -4131,7 +4134,7 @@ acessível e validada para o contexto deste projeto.
 ## Lembretes
 - NÃO commitar `.env`, `data/`, `models/`, `outputs/`, `notebooks/*.ipynb` (gitignore).
 - CSV atual `training_samples.csv` = **Sentinel-2 balanceado** (500 × 5). O job antigo era Landsat 8 desbalanceado.
-- `01-plano-desenvolvimento.md` só é commitado junto de outras mudanças da mesma fase (evitar commits duplicados).
+- `docs/archive/PLANO-DESENVOLVIMENTO.md` só é commitado junto de outras mudanças da mesma fase (evitar commits duplicados).
 
 ---
 
