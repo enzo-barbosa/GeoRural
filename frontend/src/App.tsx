@@ -9,6 +9,7 @@ import { Analyses } from '@/pages/Analyses'
 import { Areas } from '@/pages/Areas'
 import { Classify } from '@/pages/Classify'
 import { Login } from '@/pages/Login'
+import { Methodology } from '@/pages/Methodology'
 import { Profile } from '@/pages/Profile'
 import { Register } from '@/pages/Register'
 import { Results } from '@/pages/Results'
@@ -28,6 +29,7 @@ function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/methodology" element={<Methodology />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route

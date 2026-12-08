@@ -16,6 +16,7 @@ projeto; aqui ficam os detalhes.
 
 - [`API.md`](API.md) — endpoints, payloads e códigos de erro.
 - [`AUTH.md`](AUTH.md) — sessão, cookie e configuração do JWT.
+- [`METHODOLOGY.md`](METHODOLOGY.md) — dados, modelos, métricas e limitações.
 - [`DATABASE.md`](DATABASE.md) — schema, migrações e testes.
 - [`JOBS.md`](JOBS.md) — fila, etapas, retry e recuperação.
 - [`MODELS.md`](MODELS.md) — modelos, versões e download.

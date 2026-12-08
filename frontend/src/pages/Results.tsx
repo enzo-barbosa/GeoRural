@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   Brain,
   CalendarDays,
   Download,
@@ -21,6 +22,7 @@ import { ResultMap } from '@/components/map/ResultMap'
 import { useAnalysis, useRetryAnalysis } from '@/hooks/useApi'
 import { analysesApi } from '@/services/api'
 import { formatPeriodDate } from '@/lib/dates'
+import { classifierLabel, satelliteLabel } from '@/lib/labels'
 import { jobStageLabel } from '@/lib/jobs'
 import {
   BarChart,
@@ -56,22 +58,6 @@ const OCIOUS_CLASSES: { label: string; names: string[] }[] = [
   { label: 'Solo Exposto', names: ['Solo Exposto'] },
   { label: 'Pastagem', names: ['Pastagem', 'Pastagem / Veg. Herbácea'] },
 ]
-
-const CLASSIFIER_LABELS: Record<string, string> = {
-  auto: 'Automático',
-  ensemble: 'Ensemble',
-  random_forest: 'Random Forest',
-  svm: 'SVM',
-  unet_cnn: 'U-Net',
-  brazil_rf: 'Random Forest (Brasil)',
-  brazil_svm: 'SVM (Brasil)',
-  brazil_unet: 'U-Net (Brasil)',
-  global_rf: 'Random Forest (Global)',
-  global_svm: 'SVM (Global)',
-  sp_rf: 'Random Forest (SP)',
-  sp_svm: 'SVM (SP)',
-  sp_ensemble: 'Ensemble regional SP',
-}
 
 function SummaryCard({
   icon: Icon,
@@ -275,9 +261,7 @@ export function Results() {
   const barColors = stats.map(
     (item) => CLASS_COLORS[item.class_name] ?? '#888888'
   )
-  const classifierLabel =
-    CLASSIFIER_LABELS[result.classifier] ??
-    result.classifier.replace(/_/g, ' ')
+  const classifierName = classifierLabel(result.classifier)
 
   const polygonRing =
     analysis.geojson?.coordinates?.[0] ??
@@ -357,21 +341,17 @@ export function Results() {
           <SummaryCard
             icon={ImageIcon}
             label="Satélite"
-            value={result.satellite.toUpperCase()}
+            value={satelliteLabel(result.satellite)}
             accent="bg-blue-100 text-blue-600"
           />
           <SummaryCard
             icon={Brain}
             label="Classificador"
-            value={classifierLabel}
+            value={classifierName}
             sub={
               result.models_used?.length
                 ? result.models_used
-                    .map(
-                      (name) =>
-                        CLASSIFIER_LABELS[name] ??
-                        name.replace(/_/g, ' ')
-                    )
+                    .map((name) => classifierLabel(name))
                     .join(' + ')
                 : undefined
             }
@@ -398,7 +378,7 @@ export function Results() {
           />
           <SummaryCard
             icon={ImageIcon}
-            label="Imagens no período"
+            label="Cenas no mosaico"
             value={`${(result.num_images ?? 0).toLocaleString('pt-BR')} ${
               result.num_images === 1 ? 'imagem' : 'imagens'
             }`}
@@ -490,6 +470,13 @@ export function Results() {
                   ))}
                 </div>
               )}
+              <Link
+                to="/methodology"
+                className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                Entenda as classes e limitações
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </CardContent>
           </Card>
         )}

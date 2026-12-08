@@ -423,6 +423,12 @@ export function Home() {
           <p className="mt-1 text-gray-400">
             Centro Universitário de Fernandópolis
           </p>
+          <Link
+            to="/methodology"
+            className="mt-4 inline-flex text-sm font-medium text-gray-300 transition-colors hover:text-white"
+          >
+            Sobre o método
+          </Link>
         </div>
       </footer>
     </div>

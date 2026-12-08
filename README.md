@@ -178,6 +178,7 @@ FastAPI (:8000) ---- PostgreSQL
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — backlog e próximos passos
 - [`docs/API.md`](docs/API.md) — endpoints e contratos
 - [`docs/AUTH.md`](docs/AUTH.md) — sessão e cookie
+- [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — dados, modelos, métricas e limitações
 - [`docs/DATABASE.md`](docs/DATABASE.md) — schema e migrações
 - [`docs/JOBS.md`](docs/JOBS.md) — fila e ciclos de vida
 - [`docs/MODELS.md`](docs/MODELS.md) — modelos e download

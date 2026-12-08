@@ -8,15 +8,20 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D3 — README como porta de entrada**
-  - extrair o guia de treinamento para `docs/TRAINING.md`;
-  - reescrever o README com quick start e arquitetura;
-  - adicionar screenshots desktop e mobile;
-  - validar todos os links.
+- **PR D4 — copy + metodologia**
+  - criar `docs/METHODOLOGY.md`;
+  - adicionar a página pública “Sobre o método”;
+  - corrigir textos de satélite e de confiança;
+  - atualizar índice e README.
 
 ## Próximo
 
-- Definir o próximo tema do roadmap depois da validação do D3.
+- **PR D5 — robustez da conta**
+  - testes de `PATCH/DELETE /api/auth/me`;
+  - bloquear exclusão com job `queued`/`running`;
+  - nome de perfil só com espaços;
+  - corrigir o teste de data futura para usar UTC;
+  - avaliar retry do GEE em `/api/classify/images`.
 
 ## Backlog
 
@@ -58,6 +63,8 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 ## Concluído recentemente
 
 - Fluxo doc-first, WIP = 1, `AGENTS.md` e template de PR.
+- Reorganização da documentação em `docs/` (D2).
+- README como porta de entrada e screenshots demo (D3).
 - Persistência de análises, áreas e histórico por usuário.
 - Autenticação, rotas protegidas e isolamento de outputs.
 - Classificação assíncrona com progresso e reprocessamento.
