@@ -8,22 +8,15 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D2 — reorganização da documentação**
-  - mover `CONTEXTO.md` para `docs/CONTEXT.md`;
-  - mover `00-proposta-tcc.md` para `docs/academic/`;
-  - mover `01-plano-desenvolvimento.md` para `docs/archive/`;
-  - mover `docs/GITHUB_SETUP.md` para `docs/operations/`;
-  - atualizar o índice e todos os links internos;
-  - substituir o boilerplate de `frontend/README.md`.
+- **PR D3 — README como porta de entrada**
+  - extrair o guia de treinamento para `docs/TRAINING.md`;
+  - reescrever o README com quick start e arquitetura;
+  - adicionar screenshots desktop e mobile;
+  - validar todos os links.
 
 ## Próximo
 
-- **PR D3 — README como porta de entrada**
-  - quick start curto;
-  - arquitetura em poucas linhas;
-  - índice de documentação;
-  - screenshots do visual novo;
-  - testar todos os links.
+- Definir o próximo tema do roadmap depois da validação do D3.
 
 ## Backlog
 
@@ -52,6 +45,8 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ### Operação e qualidade
 
+- Corrigir `test_classify_rejects_future_end_date` para usar a mesma referência
+  UTC do validador (o teste falha localmente após 21h em UTC-3).
 - Adicionar verificação de links relativos em Markdown no CI.
 - Decidir o destino do `CHANGELOG.md` (manual ou remover).
 - Criar ADRs para decisões já tomadas: PostgreSQL, autenticação por cookie,
