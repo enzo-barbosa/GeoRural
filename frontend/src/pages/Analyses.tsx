@@ -6,6 +6,7 @@ import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { useAnalyses, useDeleteAnalysis, useRetryAnalysis } from '@/hooks/useApi'
 import { apiErrorMessage } from '@/lib/errors'
 import { formatArea, formatDateTime } from '@/lib/format'
+import { classifierLabel, satelliteLabel } from '@/lib/labels'
 import { isActiveStatus, jobStageLabel } from '@/lib/jobs'
 import type { AnalysisStatus } from '@/types/api'
 
@@ -135,8 +136,8 @@ export function Analyses() {
                       </div>
                       <p className="mt-1 text-sm text-gray-500">
                         {formatDateTime(analysis.created_at)} ·{' '}
-                        {analysis.satellite.toUpperCase()} ·{' '}
-                        {analysis.classifier.replace('_', ' ')} ·{' '}
+                        {satelliteLabel(analysis.satellite)} ·{' '}
+                        {classifierLabel(analysis.classifier)} ·{' '}
                         {formatArea(analysis.area_ha)}
                       </p>
                       {analysis.area_name && (

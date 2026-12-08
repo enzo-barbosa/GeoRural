@@ -63,6 +63,8 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 ## Concluído recentemente
 
 - Fluxo doc-first, WIP = 1, `AGENTS.md` e template de PR.
+- Reorganização da documentação em `docs/` (D2).
+- README como porta de entrada e screenshots demo (D3).
 - Persistência de análises, áreas e histórico por usuário.
 - Autenticação, rotas protegidas e isolamento de outputs.
 - Classificação assíncrona com progresso e reprocessamento.
