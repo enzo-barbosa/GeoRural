@@ -8,27 +8,23 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D5 — robustez da conta**
-  - testes de `PATCH/DELETE /api/auth/me`;
-  - bloquear exclusão com job `queued`/`running`;
-  - nome de perfil só com espaços;
-  - corrigir o teste de data futura para usar UTC.
+- **PR D6 — atualizar screenshots**
+  - recriar demo temporária;
+  - recapturar Classificar e Resultados desktop + prévia mobile;
+  - aprovar e remover a demo.
 
 ## Próximo
 
-- **PR D6 — atualizar screenshots**
-  - recriar demo temporária;
-  - recapturar Resultados desktop + prévia mobile;
-  - aprovar e remover a demo.
+- **Validação final do TCC**
+  - Docker completo no Linux e Windows;
+  - fluxo completo: cadastro, área, classificação, PDF, exclusão;
+  - backup/restauração do Postgres;
+  - checklist de entrega.
 
 ## Backlog
 
 ### Conta e autenticação
 
-- Adicionar testes para `PATCH /api/auth/me` e `DELETE /api/auth/me`.
-- Bloquear exclusão de conta enquanto houver análise `queued`/`running`
-  (ou cancelar jobs pendentes de forma explícita).
-- Rejeitar nome de perfil só com espaços.
 - Avaliar rate limiting simples no login e nas rotas de conta.
 
 ### Classificação e GEE
@@ -42,14 +38,11 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 ### Frontend / produto
 
 - Dono atual: amigo do autor. Evitar PRs de estilo no backend.
-- Adicionar screenshots atualizados ao README depois do PR D3.
 - Revisar acessibilidade do drawer, modais e mapa.
 - Testar fluxo completo em tela pequena e com teclado.
 
 ### Operação e qualidade
 
-- Corrigir `test_classify_rejects_future_end_date` para usar a mesma referência
-  UTC do validador (o teste falha localmente após 21h em UTC-3).
 - Adicionar verificação de links relativos em Markdown no CI.
 - Decidir o destino do `CHANGELOG.md` (manual ou remover).
 - Criar ADRs para decisões já tomadas: PostgreSQL, autenticação por cookie,
@@ -64,6 +57,7 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 - Reorganização da documentação em `docs/` (D2).
 - README como porta de entrada e screenshots demo (D3).
 - Página de metodologia e padronização de labels (D4).
+- Robustez da conta, testes de perfil e exclusão de conta (D5).
 - Persistência de análises, áreas e histórico por usuário.
 - Autenticação, rotas protegidas e isolamento de outputs.
 - Classificação assíncrona com progresso e reprocessamento.
