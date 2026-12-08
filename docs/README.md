@@ -19,6 +19,7 @@ projeto; aqui ficam os detalhes.
 - [`DATABASE.md`](DATABASE.md) — schema, migrações e testes.
 - [`JOBS.md`](JOBS.md) — fila, etapas, retry e recuperação.
 - [`MODELS.md`](MODELS.md) — modelos, versões e download.
+- [`TRAINING.md`](TRAINING.md) — extração de amostras e treinamento.
 - [`PERFORMANCE.md`](PERFORMANCE.md) — memória, inferência e downloads.
 - [`MAINTENANCE.md`](MAINTENANCE.md) — limpeza de outputs e backup.
 
