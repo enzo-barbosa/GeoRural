@@ -29,6 +29,38 @@ Em produção/HTTPS, use `AUTH_COOKIE_SECURE=true`.
 | POST | `/api/auth/login` | valida email/senha e inicia a sessão |
 | POST | `/api/auth/logout` | apaga o cookie |
 | GET | `/api/auth/me` | retorna o usuário autenticado |
+| PATCH | `/api/auth/me` | atualiza nome, email e/ou senha |
+| DELETE | `/api/auth/me` | exclui a conta e os dados associados |
+
+### Perfil e exclusão de conta
+
+`PATCH /api/auth/me` aceita:
+
+```json
+{
+  "name": "Novo nome",
+  "email": "novo@example.com",
+  "current_password": "senha-atual",
+  "new_password": "nova-senha"
+}
+```
+
+- nome e email são opcionais;
+- trocar a senha exige `current_password` válido;
+- email duplicado retorna 409;
+- nome vazio ou só com espaços retorna 422.
+
+`DELETE /api/auth/me` exige a senha atual no corpo:
+
+```json
+{ "password": "senha-atual" }
+```
+
+- remove análises, áreas, arquivos em `outputs/` e a conta;
+- retorna 204 e limpa o cookie;
+- retorna 401 se a senha estiver errada;
+- retorna **409** se houver análise `queued` ou `running`; nesse caso nada é
+  removido. O usuário deve aguardar ou excluir/cancelar os jobs na fila antes.
 
 Exemplo com `curl`:
 
