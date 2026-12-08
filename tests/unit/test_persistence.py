@@ -1,7 +1,7 @@
 """Testes de áreas, histórico, persistência da classificação e outputs."""
 
 import threading
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -497,7 +497,7 @@ def test_classify_rejects_inverted_dates(client, db, queue):
 
 def test_classify_rejects_future_end_date(client, db, queue):
     _register(client)
-    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    tomorrow = (datetime.now(UTC).date() + timedelta(days=1)).isoformat()
 
     response = _submit(
         client, start_date="2023-01-01", end_date=tomorrow

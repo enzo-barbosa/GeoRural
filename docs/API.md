@@ -12,6 +12,8 @@ Detalhes em [`AUTH.md`](AUTH.md).
 | POST | `/api/auth/login` | inicia sessão |
 | POST | `/api/auth/logout` | encerra sessão |
 | GET | `/api/auth/me` | usuário autenticado |
+| PATCH | `/api/auth/me` | atualiza perfil/senha |
+| DELETE | `/api/auth/me` | exclui conta e dados |
 
 ## Áreas
 
