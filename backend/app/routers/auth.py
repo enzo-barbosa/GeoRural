@@ -28,7 +28,10 @@ from backend.app.security import (
     hash_password,
     verify_password,
 )
-from backend.app.services.account_service import delete_user_account
+from backend.app.services.account_service import (
+    ActiveAnalysesError,
+    delete_user_account,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -184,7 +187,13 @@ def delete_me(
             detail="Senha incorreta.",
         )
 
-    delete_user_account(db, current_user)
+    try:
+        delete_user_account(db, current_user)
+    except ActiveAnalysesError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
 
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     _clear_auth_cookie(response)
