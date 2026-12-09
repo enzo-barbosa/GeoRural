@@ -96,9 +96,27 @@ uv run python scripts/dev.py down       # derruba
 Para produção local, com o FastAPI servindo o build do React:
 
 ```bash
-docker compose -f compose.prod.yml up --build
+# Linux/macOS
+export GEE_CREDENTIALS_DIR="$HOME/.config/earthengine"
+
+docker compose -f compose.prod.yml up -d --build
+docker compose -f compose.prod.yml exec app alembic upgrade head
 # http://localhost:8000
 ```
+
+No Windows (PowerShell):
+
+```powershell
+$env:GEE_CREDENTIALS_DIR="$env:USERPROFILE\.config\earthengine"
+
+docker compose -f compose.prod.yml up -d --build
+docker compose -f compose.prod.yml exec app alembic upgrade head
+```
+
+> O `scripts/dev.py` detecta as credenciais do GEE automaticamente. O
+> `compose.prod.yml` não faz isso: sem `GEE_CREDENTIALS_DIR`, o container monta
+> um diretório vazio e a inicialização do Earth Engine falha. A imagem de
+> produção também não roda migrações sozinha; execute o `alembic` acima.
 
 ## Rodando localmente
 
