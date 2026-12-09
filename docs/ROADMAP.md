@@ -8,18 +8,36 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D6 — atualizar screenshots**
-  - recriar demo temporária;
-  - recapturar Classificar e Resultados desktop + prévia mobile;
-  - aprovar e remover a demo.
+- **PR D7 — documentação sem plataforma**
+  - remover menções a sistemas operacionais e notas pessoais dos docs ativos;
+  - padronizar Docker + `uv`;
+  - atualizar contexto e changelog manual.
 
 ## Próximo
 
-- **Validação final do TCC**
-  - Docker completo no Linux e Windows;
-  - fluxo completo: cadastro, área, classificação, PDF, exclusão;
-  - backup/restauração do Postgres;
-  - checklist de entrega.
+- **PR D8 — arquitetura, validação e experimentos**
+  - `docs/ARCHITECTURE.md`;
+  - `docs/VALIDATION.md`;
+  - `docs/experiments/` com protocolo e template;
+  - atualizar índice, README e modelos.
+
+## Depois do D8: modelos e acurácia
+
+- **E0 — auditoria do baseline**
+  - reconciliar `docs/CONTEXT.md` com `outputs/unet_metrics.json`;
+  - métricas oficiais nos tiles de validação;
+  - registrar em `docs/experiments/E0-baseline.md`.
+- **E1 — retreino #2 da U-Net**
+  - usar `unet_dataset_full.zip` no Colab;
+  - metas: Solo ≥ 0,40; Urbano ≥ 0,35; Água ≥ 0,80; dominantes ≥ 0,75;
+  - promover apenas se não derrubar as classes dominantes.
+- **E2 — ensemble e TTA**
+  - otimizar pesos do ensemble;
+  - testar stacking leve com probabilidades OOF;
+  - testar TTA na U-Net.
+- **E3 — reranking por segmento**
+  - superpixels/talhões + segundo estágio;
+  - só se E1/E2 estabilizarem.
 
 ## Backlog
 
@@ -37,27 +55,26 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ### Frontend / produto
 
-- Dono atual: amigo do autor. Evitar PRs de estilo no backend.
+- Manter consistência visual e evitar mudanças de estilo fora de um PR dedicado.
 - Revisar acessibilidade do drawer, modais e mapa.
 - Testar fluxo completo em tela pequena e com teclado.
 
 ### Operação e qualidade
 
 - Adicionar verificação de links relativos em Markdown no CI.
-- Decidir o destino do `CHANGELOG.md` (manual ou remover).
 - Criar ADRs para decisões já tomadas: PostgreSQL, autenticação por cookie,
   fila em processo, PDF sob demanda, liberação de modelos.
-- Validar o Docker completo no Windows do amigo (modelos, GEE, classificação,
-  PDF, exclusão de conta).
-- Testar restauração de backup do Postgres em ambiente limpo.
 
 ## Concluído recentemente
 
 - Fluxo doc-first, WIP = 1, `AGENTS.md` e template de PR.
-- Reorganização da documentação em `docs/` (D2).
-- README como porta de entrada e screenshots demo (D3).
-- Página de metodologia e padronização de labels (D4).
-- Robustez da conta, testes de perfil e exclusão de conta (D5).
+- Reorganização da documentação em `docs/`.
+- README como porta de entrada e screenshots demo.
+- Página de metodologia e padronização de labels.
+- Robustez da conta, testes de perfil e exclusão de conta.
+- Remoção das notas de plataforma da documentação ativa.
+- Validação funcional no Docker: classificação real, PDF, outputs protegidos,
+  exclusão de análise/conta e backup/restauração do Postgres.
 - Persistência de análises, áreas e histórico por usuário.
 - Autenticação, rotas protegidas e isolamento de outputs.
 - Classificação assíncrona com progresso e reprocessamento.
@@ -66,8 +83,7 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 - Exclusão de análises, cancelamento de jobs na fila e limpeza de órfãos.
 - Liberação de modelos ao fim de cada job.
 - Retry, streaming e pré-alocação nos downloads do GEE.
-- Redesign do frontend, perfil do usuário e novo fluxo de resultados
-  (contribuição do amigo).
+- Redesign do frontend, perfil do usuário e novo fluxo de resultados.
 
 ## Fora de escopo por enquanto
 

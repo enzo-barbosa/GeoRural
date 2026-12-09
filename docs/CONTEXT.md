@@ -118,7 +118,7 @@
     ociosas; CSV sem talhões; PNG de classificação.
   - **Landing e visual**: direção “atlas de campo”, base branca/preta com
     detalhes verdes, Manrope + IBM Plex Mono e grade de coordenadas sutil.
-- **Verificação**: `ruff` OK; **171 testes** no container; `npm run build` OK;
+- **Verificação**: `ruff` OK; **184 testes** no container; `npm run build` OK;
   `npm run lint` 0 erros.
 
 ### Métricas full (validação espacial honesta)
