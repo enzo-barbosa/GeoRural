@@ -60,7 +60,7 @@ no histórico do usuário, com mapas, estatísticas, relatório PDF e exportaç�
 git clone https://github.com/enzo-barbosa/GeoRural.git
 cd GeoRural
 
-cp .env.example .env             # Windows: Copy-Item .env.example .env
+cp .env.example .env
 uv run earthengine authenticate
 
 # baixa os modelos da release
@@ -96,21 +96,13 @@ uv run python scripts/dev.py down       # derruba
 Para produção local, com o FastAPI servindo o build do React:
 
 ```bash
-# Linux/macOS
-export GEE_CREDENTIALS_DIR="$HOME/.config/earthengine"
+# informe o diretório de credenciais do Earth Engine
+GEE_CREDENTIALS_DIR=/caminho/para/.config/earthengine \
+  docker compose -f compose.prod.yml up -d --build
 
-docker compose -f compose.prod.yml up -d --build
-docker compose -f compose.prod.yml exec app alembic upgrade head
+GEE_CREDENTIALS_DIR=/caminho/para/.config/earthengine \
+  docker compose -f compose.prod.yml exec app alembic upgrade head
 # http://localhost:8000
-```
-
-No Windows (PowerShell):
-
-```powershell
-$env:GEE_CREDENTIALS_DIR="$env:USERPROFILE\.config\earthengine"
-
-docker compose -f compose.prod.yml up -d --build
-docker compose -f compose.prod.yml exec app alembic upgrade head
 ```
 
 > O `scripts/dev.py` detecta as credenciais do GEE automaticamente. O

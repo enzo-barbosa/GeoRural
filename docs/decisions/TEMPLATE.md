@@ -7,7 +7,7 @@
 ## Contexto
 
 Qual problema ou força motivou a decisão? Inclua restrições relevantes
-(prazo, custo, Windows, GEE, memória, TCC).
+(prazo, custo, GEE, memória, TCC).
 
 ## Decisão
 

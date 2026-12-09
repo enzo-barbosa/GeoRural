@@ -45,9 +45,8 @@ Em **Settings → Rules → Rulesets → New branch ruleset**:
    - [x] Require linear history
 6. Salve.
 
-> O `CODEOWNERS` já aponta para `@enzo-barbosa`. O amigo abre o PR, você
-> aprova e faz o squash merge. Nos seus próprios PRs, use o bypass de admin ou
-> peça a aprovação dele.
+> O `CODEOWNERS` aponta para `@enzo-barbosa`. O mantenedor revisa e faz o
+> squash merge. Em PRs próprios, use o bypass de admin quando necessário.
 
 ## 3. Actions
 
@@ -160,5 +159,3 @@ sobre a `main`; nunca abra em cima de uma branch não mergeada.
   menos uma vez. Abra um PR de teste.
 - **Dependabot abrindo PRs**: confira em Settings → Code security se
   “Dependabot security updates” está desligado; os alerts podem continuar na UI.
-- **Docker não sobe no Windows**: confirme que o Docker Desktop está com WSL2
-  ativo e que as portas 8000/5173/5434 estão livres.
