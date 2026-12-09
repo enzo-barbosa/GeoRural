@@ -86,7 +86,7 @@ Metas do retreino U-Net:
 | ID | Experimento | Status |
 |---|---|---|
 | E0 | Baseline e reconciliação de métricas | concluído |
-| E1 | Retreino #2 da U-Net | planejado |
+| E1 | Retreino #2 da U-Net | preparação |
 | E2 | Ensemble, stacking e TTA | planejado |
 | E3 | Reranking por segmento | futuro |
 

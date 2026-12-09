@@ -8,18 +8,16 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR E0 — auditoria do baseline**
-  - baseline oficial calculado nos cinco tiles;
-  - reconciliação com `outputs/unet_metrics.json` e `CONTEXT`;
-  - holdout do E1 definido.
+- **PR E1 — preparação do retreino #2**
+  - notebook com holdout isolado;
+  - splits de treino/validação;
+  - critérios relativos ao E0.
 
 ## Próximo
 
-- **E1 — retreino #2 da U-Net**
-  - usar `unet_dataset_full.zip` no Colab;
-  - excluir os cinco tiles de validação e o holdout;
-  - metas: Solo ≥ 0,40; Urbano ≥ 0,35; Água ≥ 0,80; dominantes ≥ 0,75;
-  - promover apenas se não derrubar as classes dominantes.
+- Rodar o notebook no Colab e baixar o candidato.
+- Avaliar validação + holdout com `scripts/evaluate_unet.py`.
+- Preencher o E1 com a decisão.
 
 ## Depois
 
@@ -66,6 +64,7 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 - Robustez da conta, testes de perfil e exclusão de conta.
 - Documentação sem plataforma, changelog manual e roadmap atualizado.
 - Arquitetura, validação e protocolo de experimentos documentados (D8).
+- Baseline E0 da U-Net calculado e reconciliado.
 - Validação funcional no Docker: classificação real, PDF, outputs protegidos,
   exclusão de análise/conta e backup/restauração do Postgres.
 - Persistência de análises, áreas e histórico por usuário.

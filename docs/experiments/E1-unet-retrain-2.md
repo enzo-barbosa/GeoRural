@@ -1,9 +1,10 @@
 # E1 — Retreino #2 da U-Net
 
-- Status: planejado
-- Data: a preencher
+- Status: preparação
+- Data: 2026-12-09
 - Dados: `unet_dataset_full.zip`
 - Notebook: `notebooks/04-unet-training-colab.ipynb`
+- Modelo candidato: `models/brazil_unet_candidate.pth` (não substituir o atual)
 
 ## Hipótese
 
@@ -67,15 +68,45 @@ early stopping patience=20
 
 ## Critério de aceite
 
-- F1 Solo ≥ 0,40;
-- F1 Urbano ≥ 0,35;
-- F1 Água ≥ 0,80;
-- Veg/Past/Agri ≥ 0,75;
-- acurácia ≥ 0,80;
-- mIoU ≥ 0,55;
-- sem queda relevante nas classes dominantes.
+Comparado ao E0:
+
+- **Água**: ganho de pelo menos +5 pp no F1 (ideal ≥ 0,80);
+- **Solo Exposto** ≥ 0,70;
+- **Área Construída** ≥ 0,75;
+- classes dominantes (Vegetação, Pastagem, Agricultura) sem queda relevante
+  (tolerância máxima de ~2 pp);
+- acurácia, mIoU e macro F1 não podem piorar;
+- holdout `unet_agua_itaipu` + `unet_urbano_goiania` reportado separadamente;
+- custo de inferência compatível com o app.
 
 Se Água continuar baixa, rejeitar e registrar o aprendizado.
+
+## Execução
+
+1. Atualizar o `georural.zip` no Drive com esta branch/commit.
+2. Rodar o notebook no Colab com GPU T4.
+3. Baixar o modelo treinado como `brazil_unet_candidate.pth` (não sobrescrever
+   `models/brazil_unet.pth`).
+4. Avaliar localmente nos cinco tiles de validação:
+
+```bash
+uv run python scripts/evaluate_unet.py \
+  --model models/brazil_unet_candidate.pth \
+  --tiles unet_piracicaba_t0 unet_caatinga_t2 unet_rio_verde_t2 \
+    unet_cerrado_t0 unet_solo_quadrilatero \
+  --output outputs/experiments/E1/validation.json
+```
+
+5. Avaliar o holdout uma única vez:
+
+```bash
+uv run python scripts/evaluate_unet.py \
+  --model models/brazil_unet_candidate.pth \
+  --tiles unet_agua_itaipu unet_urbano_goiania \
+  --output outputs/experiments/E1/holdout.json
+```
+
+6. Comparar com o E0 e preencher este documento.
 
 ## Avaliação
 
