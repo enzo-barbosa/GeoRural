@@ -46,8 +46,9 @@ A escolha e as restrições também aparecem em [`METHODOLOGY.md`](METHODOLOGY.m
 
 ## Métricas e calibração
 
-- As métricas oficiais e a divergência atual entre `docs/CONTEXT.md` e
-  `outputs/unet_metrics.json` estão registradas em
+- O baseline oficial da U-Net é o E0: acurácia 0,8627, Kappa 0,8078, mIoU
+  0,6696 e macro F1 0,7933 nos cinco tiles de validação.
+- Detalhes e reconciliação de métricas antigas em
   [`experiments/E0-baseline.md`](experiments/E0-baseline.md).
 - A confiança exibida pelo modelo **não é calibrada**; use-a como indicador
   relativo, não como probabilidade exata de acerto.

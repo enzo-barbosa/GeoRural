@@ -46,15 +46,21 @@ devem usar os mesmos splits e o mesmo pré-processamento.
 
 ## Baseline
 
-Há uma divergência a resolver no E0:
+O baseline oficial é o E0, calculado com o modelo atual e os cinco tiles de
+validação:
 
-| Fonte | Acurácia | mIoU | Macro F1 |
-|---|---:|---:|---:|
-| `docs/CONTEXT.md` (tile) | 0,8315 | 0,4487 | 0,5908 |
-| `outputs/unet_metrics.json` | 0,8537 | 0,6396 | 0,7675 |
+| Métrica | Valor |
+|---|---:|
+| Acurácia | 0,8627 |
+| Kappa | 0,8078 |
+| mIoU | 0,6696 |
+| Macro F1 | 0,7933 |
+| F1 Água | 0,5724 |
 
-O E0 deve identificar qual conjunto/tile gerou cada número e definir o baseline
-oficial.
+`outputs/unet_metrics.json` tem números parecidos, mas não idênticos, e
+`docs/CONTEXT.md` tem métricas de uma execução anterior. Ambos ficam como
+histórico; a referência passa a ser o
+[`E0-baseline.md`](E0-baseline.md).
 
 ## Critérios de promoção
 
@@ -79,7 +85,7 @@ Metas do retreino U-Net:
 
 | ID | Experimento | Status |
 |---|---|---|
-| E0 | Baseline e reconciliação de métricas | planejado |
+| E0 | Baseline e reconciliação de métricas | concluído |
 | E1 | Retreino #2 da U-Net | planejado |
 | E2 | Ensemble, stacking e TTA | planejado |
 | E3 | Reranking por segmento | futuro |

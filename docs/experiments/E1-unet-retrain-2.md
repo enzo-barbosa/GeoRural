@@ -12,6 +12,16 @@ de Solo/Urbano sem derrubar Água e as classes dominantes.
 
 ## Contexto
 
+Baseline oficial do E0 (cinco tiles de validação):
+
+| Métrica | Valor |
+|---|---:|
+| Acurácia | 0,8627 |
+| Kappa | 0,8078 |
+| mIoU | 0,6696 |
+| Macro F1 | 0,7933 |
+| F1 Água | 0,5724 |
+
 O retreino #1 melhorou Solo e Urbano, mas derrubou Água:
 
 - F1 Solo subiu de 0,062 para 0,672;
@@ -21,6 +31,17 @@ O retreino #1 melhorou Solo e Urbano, mas derrubou Água:
 
 A causa provável é a confusão entre mineração escura (Paracatu) e água, além
 das dunas/lagoas de Lençóis.
+
+## Dados e splits
+
+Treino: os 38 tiles menos:
+
+- os cinco tiles de validação do E0;
+- `unet_solo_lencois` (excluído);
+- o holdout `unet_agua_itaipu` e `unet_urbano_goiania`.
+
+O holdout não entra em treino, early stopping ou escolha de hiperparâmetros.
+Ele é avaliado uma única vez no final.
 
 ## Mudanças já preparadas
 
