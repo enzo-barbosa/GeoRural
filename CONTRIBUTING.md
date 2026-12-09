@@ -1,7 +1,6 @@
 # Como contribuir
 
-Este documento descreve o fluxo de trabalho do GeoRural. Ele vale para os dois
-sistemas operacionais usados no projeto: Linux e Windows.
+Este documento descreve o fluxo de trabalho do GeoRural.
 
 ## Pré-requisitos
 
@@ -16,7 +15,7 @@ sistemas operacionais usados no projeto: Linux e Windows.
 git clone git@github.com:enzo-barbosa/GeoRural.git
 cd GeoRural
 uv sync --all-extras
-cp .env.example .env             # Windows: Copy-Item .env.example .env
+cp .env.example .env
 uv run earthengine authenticate
 cd frontend && npm ci
 ```
@@ -109,7 +108,7 @@ mergeado.**
 3. Descreva o que mudou, como testar, quais documentos foram atualizados e
    anexe screenshots quando houver mudança de interface.
 4. Mantenha o PR pequeno. Quando possível, até ~400 linhas alteradas.
-5. O CI precisa passar por completo (Ubuntu e Windows).
+5. O CI precisa passar por completo.
 6. O merge só acontece após aprovação do code owner. O merge é **squash** e a
    branch é apagada automaticamente.
 7. Depois do merge, atualize [`docs/ROADMAP.md`](docs/ROADMAP.md) e comece a
@@ -133,14 +132,6 @@ cd frontend && npm run lint && npm run build
 
 O `.gitignore` já cobre esses casos. Em caso de dúvida, rode `git status` antes
 de commitar.
-
-## Windows
-
-- O `.gitattributes` força LF no repositório. Não altere a configuração global
-  de `core.autocrlf`; deixe o Git cuidar disso.
-- Use PowerShell para os comandos equivalentes (`Copy-Item`, `Activate.ps1`).
-- Caminhos de credenciais do Earth Engine ficam em
-  `%USERPROFILE%\.config\earthengine`.
 
 ## Agentes de IA
 
