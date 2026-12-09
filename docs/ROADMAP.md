@@ -8,20 +8,16 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D8 — arquitetura, validação e experimentos**
-  - `docs/ARCHITECTURE.md`;
-  - `docs/VALIDATION.md`;
-  - `docs/experiments/` com protocolo, template e E0–E3;
-  - atualizar índice, README e modelos.
+- **PR E0 — auditoria do baseline**
+  - baseline oficial calculado nos cinco tiles;
+  - reconciliação com `outputs/unet_metrics.json` e `CONTEXT`;
+  - holdout do E1 definido.
 
 ## Próximo
 
-- **E0 — auditoria do baseline**
-  - reconciliar `docs/CONTEXT.md` com `outputs/unet_metrics.json`;
-  - métricas oficiais nos tiles de validação;
-  - registrar em `docs/experiments/E0-baseline.md`.
 - **E1 — retreino #2 da U-Net**
   - usar `unet_dataset_full.zip` no Colab;
+  - excluir os cinco tiles de validação e o holdout;
   - metas: Solo ≥ 0,40; Urbano ≥ 0,35; Água ≥ 0,80; dominantes ≥ 0,75;
   - promover apenas se não derrubar as classes dominantes.
 
@@ -69,6 +65,7 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 - Página de metodologia e padronização de labels.
 - Robustez da conta, testes de perfil e exclusão de conta.
 - Documentação sem plataforma, changelog manual e roadmap atualizado.
+- Arquitetura, validação e protocolo de experimentos documentados (D8).
 - Validação funcional no Docker: classificação real, PDF, outputs protegidos,
   exclusão de análise/conta e backup/restauração do Postgres.
 - Persistência de análises, áreas e histórico por usuário.

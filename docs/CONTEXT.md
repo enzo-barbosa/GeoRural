@@ -161,7 +161,27 @@
 - Relatórios: `outputs/v2/calibration/calibration_*.json` e
   `reliability_*.png`.
 
-### U-Net treinada (validação no tile `unet_piracicaba_t0`)
+### Baseline oficial E0 (2026-12-09)
+Modelo `models/brazil_unet.pth` (SHA-256 `1b9c7b8e...a2f7e8`), cinco tiles de
+validação, calculado por `scripts/evaluate_unet.py`:
+
+| Métrica | Valor |
+|---|---:|
+| Acurácia | 0,8627 |
+| Kappa | 0,8078 |
+| mIoU | 0,6696 |
+| Macro F1 | 0,7933 |
+| F1 Vegetação | 0,8463 |
+| F1 Pastagem | 0,8877 |
+| F1 Agricultura | 0,8824 |
+| F1 Solo Exposto | 0,7552 |
+| F1 Área Construída | 0,8158 |
+| F1 Água | 0,5724 |
+
+Artefato: `outputs/experiments/E0/metrics.json`. Detalhes e comparação em
+[`experiments/E0-baseline.md`](experiments/E0-baseline.md).
+
+### Histórico de validação da U-Net (execuções anteriores)
 | Métrica | Valor |
 |---|---:|
 | Acurácia | 0,8237 (treino) / 0,8315 (modelo final) |
