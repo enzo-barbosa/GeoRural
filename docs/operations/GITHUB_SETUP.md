@@ -38,7 +38,6 @@ Em **Settings → Rules → Rulesets → New branch ruleset**:
        - `lint`
        - `test`
        - `frontend`
-       - `windows`
        - `conventional-title`
        - `analyze (python)` (CodeQL)
        - `analyze (javascript-typescript)` (CodeQL)
@@ -146,7 +145,7 @@ gh pr create --fill
 O desenvolvimento é **sequencial**, sem PRs empilhados:
 
 1. Abra **um PR** por tarefa.
-2. Espere **todos os checks verdes** (lint, test, frontend, windows, título e
+2. Espere **todos os checks verdes** (lint, test, frontend, título e
    CodeQL quando aplicável).
 3. O dono revisa e faz o **squash merge**.
 4. Atualize a `main` (`git switch main && git pull`) e só então abra o próximo.
@@ -159,8 +158,6 @@ sobre a `main`; nunca abra em cima de uma branch não mergeada.
 
 - **Check obrigatório não aparece**: ele só fica disponível depois de rodar ao
   menos uma vez. Abra um PR de teste.
-- **`windows` falhando**: veja o log do job; normalmente é dependência sem wheel
-  ou caminho com separador errado.
 - **Dependabot abrindo PRs**: confira em Settings → Code security se
   “Dependabot security updates” está desligado; os alerts podem continuar na UI.
 - **Docker não sobe no Windows**: confirme que o Docker Desktop está com WSL2
