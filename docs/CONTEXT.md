@@ -277,3 +277,11 @@ cd frontend && npm run dev
 - **Cota GEE:** o projeto entrou em modo restrito por excesso de compute do
   tier não comercial; novas extrações grandes podem falhar.
 - `data/`, `models/`, `outputs/`, `notebooks/*.ipynb`, `.env` são gitignored.
+
+## Documentação relacionada
+
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — visão técnica e fluxos.
+- [`VALIDATION.md`](VALIDATION.md) — testes e critérios de aceite.
+- [`METHODOLOGY.md`](METHODOLOGY.md) — método, métricas e limitações públicas.
+- [`experiments/README.md`](experiments/README.md) — protocolo de melhoria de
+  acurácia.

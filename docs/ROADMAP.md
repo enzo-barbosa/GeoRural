@@ -8,20 +8,13 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 
 ## Em andamento
 
-- **PR D7 — documentação sem plataforma**
-  - remover menções a sistemas operacionais e notas pessoais dos docs ativos;
-  - padronizar Docker + `uv`;
-  - atualizar contexto e changelog manual.
-
-## Próximo
-
 - **PR D8 — arquitetura, validação e experimentos**
   - `docs/ARCHITECTURE.md`;
   - `docs/VALIDATION.md`;
-  - `docs/experiments/` com protocolo e template;
+  - `docs/experiments/` com protocolo, template e E0–E3;
   - atualizar índice, README e modelos.
 
-## Depois do D8: modelos e acurácia
+## Próximo
 
 - **E0 — auditoria do baseline**
   - reconciliar `docs/CONTEXT.md` com `outputs/unet_metrics.json`;
@@ -31,6 +24,9 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
   - usar `unet_dataset_full.zip` no Colab;
   - metas: Solo ≥ 0,40; Urbano ≥ 0,35; Água ≥ 0,80; dominantes ≥ 0,75;
   - promover apenas se não derrubar as classes dominantes.
+
+## Depois
+
 - **E2 — ensemble e TTA**
   - otimizar pesos do ensemble;
   - testar stacking leve com probabilidades OOF;
@@ -72,7 +68,7 @@ Regra: **WIP = 1** — uma tarefa em andamento por vez. Veja
 - README como porta de entrada e screenshots demo.
 - Página de metodologia e padronização de labels.
 - Robustez da conta, testes de perfil e exclusão de conta.
-- Remoção das notas de plataforma da documentação ativa.
+- Documentação sem plataforma, changelog manual e roadmap atualizado.
 - Validação funcional no Docker: classificação real, PDF, outputs protegidos,
   exclusão de análise/conta e backup/restauração do Postgres.
 - Persistência de análises, áreas e histórico por usuário.

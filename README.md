@@ -181,12 +181,19 @@ FastAPI (:8000) ---- PostgreSQL
 - **Fila:** em processo, um job por vez; progresso persistido no banco.
 - **Relatório:** PDF gerado sob demanda com ReportLab.
 
+Detalhes de componentes, fluxos e segurança em
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Estratégia de testes em
+[`docs/VALIDATION.md`](docs/VALIDATION.md).
+
 ## Documentação
 
 - [`docs/README.md`](docs/README.md) — índice geral
 - [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — doc-first, WIP = 1 e fluxo de PR
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — backlog e próximos passos
 - [`docs/API.md`](docs/API.md) — endpoints e contratos
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitetura e fluxos
+- [`docs/VALIDATION.md`](docs/VALIDATION.md) — testes e critérios de aceite
+- [`docs/experiments/README.md`](docs/experiments/README.md) — experimentos de modelo
 - [`docs/AUTH.md`](docs/AUTH.md) — sessão e cookie
 - [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — dados, modelos, métricas e limitações
 - [`docs/DATABASE.md`](docs/DATABASE.md) — schema e migrações
