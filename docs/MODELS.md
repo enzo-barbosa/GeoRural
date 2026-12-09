@@ -20,6 +20,48 @@ como assets de uma GitHub Release e baixados por
 O manifesto `models.lock.json` define a release (`models-v1`), o `base_url`, o
 tamanho e o SHA-256 de cada arquivo.
 
+## Seleção de modelo
+
+| Opção no app | Comportamento |
+|---|---|
+| `auto` / `ensemble` | RF + SVM do domínio; U-Net no Brasil com Sentinel-2 |
+| `random_forest` | RF do domínio (Brasil ou global) |
+| `svm` | SVM do domínio |
+| `unet_cnn` | U-Net Brasil, apenas Sentinel-2 |
+| `sp_ensemble` | RF + SVM regionais de SP + U-Net, apenas Sentinel-2 |
+
+Fora do Brasil, o fluxo usa RF/SVM globais e não oferece U-Net nem cultivo.
+A escolha e as restrições também aparecem em [`METHODOLOGY.md`](METHODOLOGY.md).
+
+## Features e ensemble
+
+- A U-Net usa 15 canais: 6 bandas, NDVI e 2 texturas GLCM, mais índices locais
+  (NDWI, MNDWI, SAVI, EVI, NBR e brilho).
+- RF/SVM usam o conjunto de features alinhado ao domínio.
+- O ensemble combina probabilidades por votação suave.
+- Pesos atuais do ensemble Brasil/SP: U-Net 0,60 · RF 0,20 · SVM 0,20.
+- Os pesos podem ser recalculados a partir de `outputs/ensemble_weights.json`,
+  `outputs/ensemble_sp_weights.json` e métricas de validação.
+- O classificador de cultivo é separado e usa 24 features NDVI/EVI mensais.
+
+## Métricas e calibração
+
+- As métricas oficiais e a divergência atual entre `docs/CONTEXT.md` e
+  `outputs/unet_metrics.json` estão registradas em
+  [`experiments/E0-baseline.md`](experiments/E0-baseline.md).
+- A confiança exibida pelo modelo **não é calibrada**; use-a como indicador
+  relativo, não como probabilidade exata de acerto.
+- Relatórios de ECE/Brier/NLL e reliability diagrams ficam em
+  `outputs/v2/calibration/`.
+- A validação espacial é mais importante que um número de um único tile.
+
+## Memória e desempenho
+
+O RF Brasil tem ~1,77 GB em disco e ocupa vários GB quando carregado. A aplicação
+libera os modelos ao fim de cada job (`RELEASE_MODELS_AFTER_JOB`), e a próxima
+classificação paga o custo de recarga. Detalhes em
+[`PERFORMANCE.md`](PERFORMANCE.md).
+
 ## Baixar
 
 ```bash
