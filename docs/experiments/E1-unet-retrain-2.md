@@ -108,6 +108,23 @@ uv run python scripts/evaluate_unet.py \
 
 6. Comparar com o E0 e preencher este documento.
 
+## Retomada no Colab
+
+O setup do notebook:
+
+- extrai o repositório para um diretório limpo (`/content/georural_run`);
+- detecta automaticamente a pasta que contém `src`;
+- confere que os 38 tiles foram extraídos.
+
+A célula de treino:
+
+- detecta `brazil_unet_last.pth` no Drive;
+- se existir, retoma automaticamente;
+- se não existir, começa do zero.
+
+Se a sessão cair, basta reabrir o notebook, rodar o setup e a célula de treino
+novamente. Não é necessário alternar `resume` manualmente.
+
 ## Avaliação
 
 - mesmos tiles de validação do baseline;
